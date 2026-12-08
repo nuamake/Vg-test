@@ -208,7 +208,7 @@ let uid=0,S=blank(),OPP=null,sel=null,conn=null,peer=null;
 let ENERGY=0,OPPE=0,PR=false;
 const PH=['Stand','Draw','Ride','Main','Battle','End'];
 let pi=-1,turn=0,first=null,myTurn=true;
-let onlineFirstPref=null; // 'me' | 'opp' | 'random' | null
+let onlineFirstPref=null;
 
 function blank(){const s={};[...FIELD,...MISC].forEach(z=>s[z]=[]);return s}
 function ld(){try{return localStorage.getItem('vgdeck')||''}catch(e){return ''}}
@@ -252,7 +252,6 @@ function parse(t){
 
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}}
 
-/* Clear all end-of-turn temporary trigger / persona ride buffs */
 function clearTurnBuffs(){
   PR=false;
   FIELD.forEach(z=>S[z].forEach(c=>{c.p=0;c.cr=0;c.dr=0}));
@@ -618,7 +617,7 @@ function setup(c){
       addFeed(d.chat?'opp':'sys',d.chat?d.m:('Opp: '+d.m));
     }
   });
-  c.on('close',()=>{status('Opponent disconnected.');addFeed('sys','Opponent disconnected.');conn=null});
+  c.on('close',()=>{status('Opponent disconnected.');addFeed('sys','Opponent disconnected.');conn=null;myTurn=true;phUI()});
   c.on('error',e=>status('Connection error: '+e.type));
 }
 function mk(){
@@ -683,7 +682,8 @@ function phUI(){
     f1?'First player cannot attack on turn 1. Move on.':'Attack: tap a front-row unit, then tap Attack (or Rest).',
     'Turn over. Tap End turn.'
   ];
-  const waitingOpp=(conn&&conn.open&&first===false&&turn===0)||(pi<0&&!myTurn&&turn>0);
+  const isOnline=Boolean(conn&&conn.open);
+  const waitingOpp=isOnline&&((first===false&&turn===0)||(pi<0&&!myTurn&&turn>0));
   byId('pn').textContent=pi<0?(waitingOpp?'Opponent\'s turn':'Not started'):'Turn '+turn+' · '+PH[pi]+' phase';
   byId('turnBadge').textContent=first===true?'You: 1st':first===false?'You: 2nd':'';
   byId('pt').textContent=pi<0?(waitingOpp?'Waiting for opponent to finish their turn (auto-starts when they end turn).':'Tap Start turn when ready.'):H[pi];
@@ -698,7 +698,7 @@ function nextPhase(){
   if(pi<0){
     clearTurnBuffs();
     if(BOT&&turn===0){
-      const go1st=botFirstPref==='me'?true:botFirstPref==='bot'?false:Math.random()<0.5;
+      const go1st=first!==null?first:(botFirstPref==='me'?true:botFirstPref==='bot'?false:Math.random()<0.5);
       first=go1st;
       if(!go1st){
         say('Coin/Choice: Bot goes 1st! Bot is taking Turn 1...');
@@ -707,7 +707,10 @@ function nextPhase(){
       }
     }
     turn++;
-    if(first===null)first=confirm('Are you going first?\nOK = first, Cancel = second');
+    if(first===null){
+      first=confirm('Are you going first?\nOK = first, Cancel = second');
+      if(conn&&conn.open&&turn===1)conn.send({type:'turn_order',youGoFirst:!first});
+    }
     myTurn=true;
     standAll();
     if(!(turn==1&&first))draw();
@@ -726,7 +729,7 @@ function endTurn(){
   if(conn&&conn.open){
     conn.send({type:'end_turn',turn:endedTurn});
   }
-  try{if(BOT)botTurn(false)}catch(e){status('Bot error: '+e.message)}
+  try{if(BOT)botTurn(false)}catch(e){status('Bot error: '+e.message);myTurn=true}
   phUI();sync();
 }
 
@@ -954,7 +957,6 @@ function renderGuard(){
     sync();renderGuard();if(cur)guardBanner();
   });
 
-  // Standing Grade 2 front-row Rear-guards available to Intercept
   const inter=['RG1','RG2'].filter(z=>z!==tz&&S[z][0]&&!S[z][0].r&&((S[z][0].gr||0)===2||/intercept/i.test(S[z][0].e||'')));
   const giWrap=byId('giWrap'),giBox=byId('gi');
   if(inter.length){
@@ -970,7 +972,7 @@ function renderGuard(){
         sync();renderGuard();if(cur)guardBanner();
       };
       w.append(e);
-      const q=document.createElement('div');q.className='cap';q.textContent='Intercept +'+( (c.sh||5000)/1000 )+'k';
+      const q=document.createElement('div');q.className='cap';q.textContent='Intercept +'+((c.sh||5000)/1000)+'k';
       w.append(q);giBox.append(w);
     });
   }else giWrap.style.display='none';
@@ -1131,7 +1133,6 @@ async function onPvpResult(res){
     banner(msg,[['OK',hideB]]);
     return;
   }
-  // Vanguard hit: perform Damage Checks
   let dm=[],msg='HIT! '+res.name+' ('+res.p+' vs '+totDef+') deals '+res.crit+' damage! ';
   for(let k=0;k<res.crit&&S.Deck.length;k++){
     const d=S.Deck.pop();d.nw=true;S.Damage.push(d);dm.push(d);sync();
@@ -1176,7 +1177,7 @@ function botStart(){
   B.Deck=d.Deck;B.G=d.G;shuffle(B.Deck);
   if(B.Ride.length)B.VG.push(B.Ride.shift());
   for(let i=0;i<5&&B.Deck.length;i++)B.Hand.push(B.Deck.pop());
-  BOT=B;OPP=B;conn=null;pi=-1;turn=0;cur=null;atkQ=[];
+  BOT=B;OPP=B;conn=null;pi=-1;turn=0;cur=null;atkQ=[];myTurn=true;
   const go1st=botFirstPref==='me'?true:botFirstPref==='bot'?false:Math.random()<0.5;
   first=go1st;
   phUI();byId('mBot').close();
@@ -1192,7 +1193,7 @@ function botTurn(isTurn1){
   if(!BOT)return status('Start a bot match first (Bot button).');
   const B=BOT;
   FIELD.forEach(z=>B[z].forEach(c=>{c.r=false;c.p=0;c.cr=0}));
-  if(!B.Deck.length){say('Bot has no cards left. You win!');return}
+  if(!B.Deck.length){myTurn=true;pi=-1;phUI();say('Bot has no cards left. You win!');return}
   let act='';
   if(isTurn1){
     act='Bot Turn 1 (no draw on T1)';
@@ -1248,9 +1249,9 @@ function nextAtk(){
   const B=BOT;
   if(!atkQ.length){
     B.Trig.splice(0).forEach(c=>B.Drop.push(c));
-    B.FIELD&&FIELD.forEach(z=>B[z].forEach(c=>c.p=0));
+    FIELD.forEach(z=>B[z].forEach(c=>{c.p=0;c.cr=0}));
     clearTurnBuffs();
-    hideB();cur=null;
+    hideB();cur=null;myTurn=true;
     say('Bot turn over (end-of-turn trigger buffs cleared). Tap Start turn.');
     pi=-1;phUI();render();
     return;
