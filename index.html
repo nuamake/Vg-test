@@ -514,6 +514,14 @@ body.flip .side.opp .z-Damage{--cw:64px;--ch:88px}
     <button onclick="dbg('crest')">Add Horizontal Crest</button>
     <button onclick="announceTriggers()">Count Triggers</button>
   </div>
+  <div style="font-size:11px;font-weight:700;color:var(--mu);margin-bottom:4px">More tests</div>
+  <div class="row" style="margin-bottom:8px">
+    <button onclick="dbg2('myfield')">Fill my field</button><button onclick="dbg2('botfield')">Fill bot field</button><button onclick="dbg2('hand5')">+5 hand</button>
+    <button onclick="dbg2('top:critical')">Top: critical</button><button onclick="dbg2('top:draw')">Top: draw</button><button onclick="dbg2('top:heal')">Top: heal</button><button onclick="dbg2('top:front')">Top: front</button><button onclick="dbg2('top:none')">Top: no trigger</button>
+    <button onclick="dbg2('botvg')">Bot VG attacks</button><button onclick="dbg2('botrg')">Bot RG attacks</button><button onclick="dbg2('mashiro')">Mashiro redirect test</button>
+    <button onclick="dbg2('sim_opp')">Sim online opp board</button><button onclick="dbg2('retire_test')">Retire opp RG</button>
+    <button onclick="dbg2('phase:2')">Phase: Ride</button><button onclick="dbg2('phase:3')">Phase: Main</button><button onclick="dbg2('phase:4')">Phase: Battle</button><button onclick="dbg2('clear')">Clear my board</button>
+  </div>
   <div class="row">
     <button onclick="byId('mDbg').close()">Close</button>
   </div>
@@ -2248,7 +2256,7 @@ function onPvpAtk(atk){
   if(GAMEOVER)return;
   PVP_DEF=atk;EXTRA_GUARD=0;pgPendingDiscard=0;
   say('Opponent '+atk.name+' attacks your '+atk.tz+' for '+fmtNum(atk.p)+' Power!');
-  guardModal();render();
+  offerMashiro(!atk.isVG,k=>{if(PVP_DEF)PVP_DEF.tz=k}).then(()=>{guardModal();render()});
 }
 function onPvpAtkCancel(){
   PVP_DEF=null;if(byId('mGuard').open)byId('mGuard').close();
@@ -2261,13 +2269,13 @@ function pvpSendGuard(){
   S.Guard.splice(0).forEach(c=>{delete c._from;sendToDropOrOrder(c)});
   EXTRA_GUARD=0;pgPendingDiscard=0;
   say(pgUsed?'Perfect Guarded!':('Guarded with '+count+' card(s) (+'+fmtNum(sh)+' shield).'));
-  conn.send({type:'pvp_guard',sh,pg:pgUsed,count});
+  conn.send({type:'pvp_guard',sh,pg:pgUsed,count,tz:PVP_DEF&&PVP_DEF.tz});
   PVP_DEF=null;sync();
 }
 
 async function onPvpGuard(g){
   if(!PVP_ATK||GAMEOVER)return;
-  const A=PVP_ATK;A.sh=g.sh||0;A.pg=Boolean(g.pg);
+  const A=PVP_ATK;A.sh=g.sh||0;A.pg=Boolean(g.pg);if(g.tz&&g.tz!==A.tz)A.tz=g.tz;
   closeBat();
   let msg=A.pg?'Opponent used Perfect Guard. ':('Opponent guarded for +'+fmtNum(A.sh)+'. ');
 
@@ -2423,7 +2431,8 @@ function nextBotAtk(){
   cur=atkQ.shift();
   const u=B[cur.z]&&B[cur.z][0];if(u)u.r=true;
   EXTRA_GUARD=0;pgPendingDiscard=0;
-  sync();guardModal();
+  sync();
+  offerMashiro(cur.z!=='VG',k=>{cur.tz=k}).then(()=>guardModal());
 }
 
 async function botRes(){
@@ -2436,6 +2445,12 @@ async function botRes(){
   EXTRA_GUARD=0;pgPendingDiscard=0;
 
   let p=cur.p,cr=cur.cr||1;
+  if(cur.tz&&cur.tz!=='VG'){
+    const u=S[cur.tz]&&S[cur.tz][0],need=u?vgP(u,cur.tz,'me')+sh:0;
+    let m2='Attack redirected to '+(u?u.n:'a rear-guard')+' ('+fmtNum(p)+' vs '+fmtNum(need)+'): ';
+    if(u&&!pgActive&&p>=need){S.Drop.push(S[cur.tz].splice(0)[0]);m2+='it is retired.'}else m2+='guarded.';
+    say(m2);sync();setTimeout(nextBotAtk,350);return;
+  }
   const drives=getDrives(B[cur.z]&&B[cur.z][0],cur.z,'bot');
   let m='Bot '+cur.n+' ('+fmtNum(p)+'): ';
 
@@ -2861,6 +2876,54 @@ function dbg(a){
   render();
   phUI();
 })();
+
+/* ===== Mashiro Kurata redirect (once per turn) ===== */
+const isMash=c=>/mashiro kurata/i.test(c.n)&&((c.gr||0)>=3||!c.g);
+function mashiroOK(){const v=S.VG[0];return !MASH&&!GAMEOVER&&!!v&&/mashiro kurata/i.test(v.n)&&(v.gr||0)>=3&&S.Hand.some(isMash)&&FIELD.some(k=>k!=='VG'&&S[k].length)}
+async function offerMashiro(rearAtk,apply){
+  if(!rearAtk||!mashiroOK())return;
+  const hs=[];S.Hand.forEach((c,i)=>{if(isMash(c))hs.push([c,i])});
+  const ix=await askCardFromList('Mashiro Kurata (once per turn)','Discard a grade 3 "Mashiro Kurata" card from your hand to change this attack to one of your other rear-guards.',hs.map(x=>x[0]),'No, take the attack');
+  if(ix<0)return;
+  const k=await askUnitChoice('Mashiro Kurata redirect','Which rear-guard takes the attack?',FIELD.filter(z=>z!=='VG'&&S[z].length));
+  if(!k)return;
+  S.Drop.push(S.Hand.splice(hs[ix][1],1)[0]);MASH=true;
+  say('Mashiro Kurata discards a card and redirects the attack to '+S[k][0].n+'.');apply(k);render();
+}
+/* ===== Extra debug tests ===== */
+function makeSimOpp(){
+  const O=blank();
+  O.VG=[T('Opp Vanguard','G3 13000 Twin')];
+  O.RG1=[T('Opp Front Left','G2 10000 S5000')];O.RG2=[T('Opp Front Right','G2 9000 S5000')];
+  O.RG3=[T('Opp Back Left','G1 8000 S5000')];O.RG4=[T('Opp Back Center','G1 8000 S5000')];O.RG5=[T('Opp Back Right','G1 7000 S5000')];
+  O.Soul=[T('Opp Soul G2','G2 9000'),T('Opp Soul G1','G1 7000')];
+  O.Damage=[T('Opp Dmg 1','G0 5000'),T('Opp Dmg 2','G0 5000')];
+  O.Crest=[T('Opp Crest','Crest')];
+  O.Hand=[T('?',''),T('?',''),T('?',''),T('?','')];
+  O.Deck=Array.from({length:24},(_,i)=>T('Opp Deck '+(i+1),'G1 8000'));
+  return O;
+}
+function dbg2(a){
+  byId('mDbg').close();
+  if(a==='sim_opp'){BOT=null;OPP=makeSimOpp();sync();return}
+  if(!S.VG.length||(!BOT&&['botvg','botrg','mashiro','botfield','retire_test'].includes(a))){if(!BOT){botFirstPref='me';startGame();botStart()}}
+  const U=(n,g)=>T(n,g);
+  if(a==='myfield'){S.VG=[U('Test Vanguard','G3 13000 Twin')];['RG1','RG2','RG3','RG4','RG5'].forEach((k,i)=>S[k]=[U('Test Unit '+(i+1),'G1 8000 S5000')])}
+  else if(a==='botfield'){BOT.VG=[U('Bot Test Vanguard','G3 13000')];['RG1','RG2','RG3'].forEach((k,i)=>BOT[k]=[U('Bot Unit '+(i+1),'G1 8000 S5000')])}
+  else if(a==='hand5'){for(let i=0;i<5;i++)S.Hand.push(U('Test Card '+(i+1),'G1 7000 S5000'))}
+  else if(a.startsWith('top:')){const t=a.slice(4);S.Deck.push(U('Test '+t,'G0 5000 S10000 '+(t==='none'?'':t)))}
+  else if(a==='botvg'||a==='botrg'){
+    if(!BOT.VG.length)BOT.VG=[U('Bot Test Vanguard','G3 13000')];if(!BOT.RG1.length)BOT.RG1=[U('Bot Unit 1','G1 8000')];if(!S.VG.length)S.VG=[U('Test Vanguard','G3 13000')];
+    const z=a==='botvg'?'VG':'RG1';atkQ=[{z,p:a==='botvg'?13000:9000,n:BOT[z][0].n,cr:1,tz:'VG'}];myTurn=false;nextBotAtk();return}
+  else if(a==='mashiro'){
+    S.VG=[U('Incomplete Metamorphosis, Mashiro Kurata','G3 13000')];S.RG1=[U('Test Unit 1','G1 8000 S5000')];S.RG2=[U('Test Unit 2','G1 9000 S5000')];
+    S.Hand.push(U('Mashiro Kurata','G3 9000'),U('Mashiro Kurata','G3 9000'));BOT.VG=[U('Bot Test Vanguard','G3 13000')];BOT.RG1=[U('Bot Unit 1','G1 8000')];
+    atkQ=[{z:'RG1',p:9000,n:'Bot Unit 1',cr:1,tz:'VG'}];myTurn=false;render();nextBotAtk();return}
+  else if(a==='retire_test'){if(!BOT.RG1.length)BOT.RG1=[U('Bot Unit 1','G1 8000')];sync();retireOpp();return}
+  else if(a.startsWith('phase:')){turn=Math.max(turn,2);pi=+a.slice(6);phUI()}
+  else if(a==='clear'){FIELD.forEach(z=>S[z]=[]);S.Hand=[];S.Damage=[];S.Guard=[]}
+  sync();
+}
 </script>
 </body>
 </html>
