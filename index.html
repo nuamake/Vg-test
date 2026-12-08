@@ -38,12 +38,6 @@ button:disabled{opacity:.4;cursor:not-allowed}
 #goTitle{font-size:16px;font-weight:800;margin-bottom:4px}
 #goSub{font-size:12px;color:#fecaca;margin-bottom:8px}
 #goBtns{display:flex;flex-wrap:wrap;gap:6px}
-#oppSummary{
-  display:none;max-width:1180px;margin:6px auto 0;padding:6px 12px;background:#131a2c;
-  border:1px solid var(--bd);border-radius:9px;font-size:12px;color:var(--mu);
-  align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap
-}
-#oppSummary.on{display:flex}
 
 /* Chat & Match Feed */
 #chatWrap{margin:8px auto;max-width:1180px;background:var(--pn);border:1px solid var(--bd);border-radius:10px;overflow:hidden}
@@ -229,7 +223,7 @@ body.flip .side.opp .z-Damage{--cw:64px;--ch:88px}
   <div class="grp">
     <span class="grp-lbl">Setup &amp; Match</span>
     <button onclick="byId('mDeck').showModal()">Deck</button>
-    <button class="p" onclick="startGame()">New game</button>
+    <button class="p" id="newGameBtn" onclick="startGame()">New game</button>
     <button onclick="openNet()">Play online</button>
     <button onclick="byId('mBot').showModal()">Bot</button>
     <button onclick="JP=!JP;render()">EN/JP</button>
@@ -254,9 +248,6 @@ body.flip .side.opp .z-Damage{--cw:64px;--ch:88px}
   <div id="goSub">A player reached 6 damage. All board actions are locked. You may inspect your and your opponent's Deck, Drop, and Hand, or start a New game.</div>
   <div id="goBtns"></div>
 </div>
-
-<!-- OPPONENT QUICK SUMMARY STRIP (shown on your board when an opponent exists) -->
-<div id="oppSummary"></div>
 
 <!-- CHAT & MATCH FEED -->
 <div id="chatWrap">
@@ -538,7 +529,7 @@ const LBL={RG1:'Rear',RG2:'Rear',RG3:'Rear',RG4:'Rear',RG5:'Rear',VG:'Vanguard',
 const LBLJ={RG1:'リアガード',RG2:'リアガード',RG3:'リアガード',RG4:'リアガード',RG5:'リアガード',VG:'ヴァンガード',Trig:'トリガー',Guard:'ガーディアン',Ride:'ライドデッキ',G:'Gゾーン',Drop:'ドロップ',Damage:'ダメージ',Soul:'ソウル',Order:'オーダー/未使用',Bind:'バインド',Deck:'デッキ',Hand:'手札',Gift:'ギフトマーカー',Reveal:'公開',Crest:'クレスト'};
 const PILE=['Deck','Drop','Soul','Bind','Ride'];
 const PH=['Stand','Draw','Ride','Main','Battle','End'];
-const OT_POWER=100000000;
+const OT_POWER=100000000; // Over Trigger base effect: +100,000,000 Power (not +10,000).
 
 let JP=false;
 const lb=z=>(JP?LBLJ:LBL)[z]||z;
@@ -553,6 +544,7 @@ let GAMEOVER=false,GO_WINNER='';
 let GALL_BUFF=false;   // Hades Dragon Deity of Resentment, Gallmageheld: all game, during your turn VG +10k/+1 Crit
 let BOT_GALL=false;    // Same for Bot
 let OPP_GALL=false;    // Synced from online opponent
+let OPP_AMAR=false;    // Synced from online opponent: rear-guards drive check until end of turn
 let AMAR_BUFF=false;   // Light Dragon Deity of Honors, Amartinoa: RGs perform drive checks until end of turn
 let BOT_AMAR=false;    // Same for Bot
 
@@ -605,27 +597,27 @@ const meta=(n,fx='')=>{
 /* Identify which of the 8 Over Triggers a card is */
 function detectOverKind(c){
   if(!c)return null;
-  const txt=((c.n||'')+' '+(c.g||'')+' '+(c.e||'')).toLowerCase();
-  if(/dragveda/.test(txt))return 'dragveda';
-  if(/gallm[ae]g?e?held|gallmeheld/.test(txt))return 'gallmageheld';
-  if(/eldobreath/.test(txt))return 'eldobreath';
-  if(/amartinoa/.test(txt))return 'amartinoa';
-  if(/blessfavor/.test(txt))return 'blessfavor';
-  if(/olbaria/.test(txt))return 'olbaria';
-  if(/idosfaro/.test(txt))return 'idosfaro';
-  if(/valnout/.test(txt))return 'valnout';
+  const txt=((c.n||'')+' '+(c.g||'')+' '+(c.e||'')).toLowerCase().replace(/[^a-z0-9]+/g,' ');
+  if(/\bdragveda\b/.test(txt))return 'dragveda';
+  if(/\bgallmageheld\b|\bgallmeheld\b/.test(txt))return 'gallmageheld';
+  if(/\beldobreath\b/.test(txt))return 'eldobreath';
+  if(/\bamartinoa\b/.test(txt))return 'amartinoa';
+  if(/\bblessfavor\b/.test(txt))return 'blessfavor';
+  if(/\bolbaria\b/.test(txt))return 'olbaria';
+  if(/\bidosfaro\b/.test(txt))return 'idosfaro';
+  if(/\bvalnout\b/.test(txt))return 'valnout';
   return null;
 }
 
 const OT_DEFS={
-  dragveda:{name:'Dragon Deity King of Resurgence, Dragveda',desc:'Stand 1 of your Vanguards.'},
-  gallmageheld:{name:'Hades Dragon Deity of Resentment, Gallmageheld',desc:'All game: during your turn, all of your Vanguards get +10,000 Power and +1 Critical.'},
+  dragveda:{name:'Dragon Deity King of Resurgence, Dragveda',desc:'Choose one of your Vanguards, and stand it.'},
+  gallmageheld:{name:'Hades Dragon Deity of Resentment, Gallmageheld',desc:'Until the end of this fight, during your turn, all of your Vanguards get +10,000 Power and +1 Critical.'},
   eldobreath:{name:'Star Dragon Deity of Infinitude, Eldobreath',desc:'Double the Power and Critical of all of your front-row units until end of turn.'},
-  amartinoa:{name:'Light Dragon Deity of Honors, Amartinoa',desc:'Until end of turn, all of your rear-guards also perform drive checks when they attack.'},
-  blessfavor:{name:'Source Dragon Deity of Blessings, Blessfavor',desc:'Draw 1, front row +10,000 Power, choose 1 unit +1 Critical, and acts like a Heal trigger.'},
-  olbaria:{name:'Spiritual King of Determination, Olbaria',desc:'Choose 1 of your units, and it gets +100,000,000 Power until end of turn.'},
-  idosfaro:{name:'Spiritual King of Aquatics, Idosfaro',desc:'Return 1 card from your Drop to Hand, and choose 1 unit to get +1 Critical until end of turn.'},
-  valnout:{name:'Spiritual King of Ignition, Valnout',desc:'Choose 1 standing R: [1/Turn] end of battle it attacked, Stand it (this turn only). If none chosen, draw 1 and call 1 unit from Hand to R.'}
+  amartinoa:{name:'Light Dragon Deity of Honors, Amartinoa',desc:'Until end of turn, you also perform drive checks for battles your rear-guards attack.'},
+  blessfavor:{name:'Source Dragon Deity of Blessings, Blessfavor',desc:'Draw 1, choose 1 unit for +1 Critical, give your front row +10,000 Power, then heal 1 damage if you have as many or more damage than your opponent.'},
+  olbaria:{name:'Spiritual King of Determination, Olbaria',desc:'Choose one of your units, and it gets +100,000,000 Power until end of turn.'},
+  idosfaro:{name:'Spiritual King of Aquatics, Idosfaro',desc:'Put 1 card from your Drop into your Hand, then choose 1 unit for +1 Critical until end of turn.'},
+  valnout:{name:'Spiritual King of Ignition, Valnout',desc:'Choose 1 standing rear-guard to gain a once-per-turn end-of-battle Stand ability until end of turn. If you choose none, draw 1 and call up to 1 unit card from Hand to a rear-guard circle.'}
 };
 
 /* Effective Power, Critical, and Drive Count (accounting for Gallmageheld & Amartinoa) */
@@ -650,7 +642,7 @@ function unitCrit(c,z='VG',sideOwner='me'){
 function getDrives(c,z,sideOwner='me'){
   if(!c)return 0;
   if(z==='VG')return (c.dv||((c.gr||0)>=4?3:(c.gr||0)===3?2:1))+(c.dr||0);
-  const amar=sideOwner==='me'?AMAR_BUFF:(sideOwner==='bot'?BOT_AMAR:false);
+  const amar=sideOwner==='me'?AMAR_BUFF:(sideOwner==='bot'?BOT_AMAR:(sideOwner==='opp'?OPP_AMAR:false));
   return (amar?1:0)+(c.dr||0);
 }
 const cardShield=c=>c.pg?0:((c.sh!=null?c.sh:((c.gr||0)<=2?5000:0))+(c.gsh||0));
@@ -666,7 +658,7 @@ function guardLock(){
 
 function sendToDropOrOrder(c){
   if(!c)return;
-  c.r=false;c.p=0;c.cr=0;c.dr=0;c.gsh=0;c.fd=false;c.valStand=0;
+  c.r=false;c.p=0;c.cr=0;c.dr=0;c.gsh=0;c.fd=false;c.valStand=0;c.valStandUsed=false;
   if(c.kind==='token'){
     S.Order.push(c);
     say('Token '+c.n+' returned to Order zone.');
@@ -713,8 +705,10 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random
 /* Clear end-of-turn buffs (NOTE: Valnout valStand & Amartinoa clear here; Gallmageheld persists all game!) */
 function clearTurnBuffs(){
   PR=false;MASH=false;AMAR_BUFF=false;
-  FIELD.forEach(z=>S[z].forEach(c=>{c.p=0;c.cr=0;c.dr=0;c.sw=false;c.valStand=0}));
-  Object.keys(S).forEach(k=>{if(Array.isArray(S[k]))S[k].forEach(c=>{c.nw=false;c.g0=false})});
+  FIELD.forEach(z=>S[z].forEach(c=>{c.p=0;c.cr=0;c.dr=0;c.sw=false;c.valStand=0;c.valStandUsed=false}));
+  Object.keys(S).forEach(k=>{
+    if(Array.isArray(S[k]))S[k].forEach(c=>{c.nw=false;c.g0=false;c.valStand=0;c.valStandUsed=false});
+  });
 }
 
 function doSecondPlayerOpeningDraws(){
@@ -758,7 +752,8 @@ function startGame(){
   byId('dl').value=t;
   const d=parse(t);
   GAMEOVER=false;GO_WINNER='';
-  GALL_BUFF=false;AMAR_BUFF=false;OPP_GALL=false;BOT_GALL=false;BOT_AMAR=false;
+  BOT=null;OPP=null;OPPE=0;
+  GALL_BUFF=false;AMAR_BUFF=false;OPP_GALL=false;OPP_AMAR=false;BOT_GALL=false;BOT_AMAR=false;
   AT=null;cur=null;atkQ=[];PVP_ATK=null;PVP_DEF=null;
   S=blank();S.Deck=d.Deck;S.Ride=d.Ride;S.G=d.G;shuffle(S.Deck);
   for(let i=0;i<5&&S.Deck.length;i++)S.Hand.push(S.Deck.pop());
@@ -783,6 +778,7 @@ function status(t){byId('st').textContent=t}
 /* Chat & Match Log */
 let chatOpen=true,unreadChat=0;
 function toggleChat(forceOpen){
+  if(GAMEOVER)return;
   chatOpen=forceOpen===true?true:!chatOpen;
   byId('chatBody').style.display=chatOpen?'block':'none';
   byId('chatToggleTxt').textContent=chatOpen?'Hide':'Show';
@@ -800,6 +796,7 @@ function addFeed(who,text){
   if(!chatOpen&&who!=='me'){unreadChat++;const bg=byId('chatBadge');bg.textContent=unreadChat;bg.style.display='inline-block'}
 }
 function sendChat(){
+  if(GAMEOVER)return;
   const inp=byId('chatIn'),t=inp.value.trim();if(!t)return;
   inp.value='';
   logs.push('You (chat): '+t);
@@ -811,6 +808,7 @@ function say(m){
   if(conn&&conn.open)conn.send({m});
 }
 function openLog(){
+  if(GAMEOVER)return;
   byId('vf').style.display='none';
   byId('vt').textContent='Match log';
   const w=byId('vw');w.innerHTML='';w.style.display='block';
@@ -824,46 +822,42 @@ function openLog(){
 
 /* ================= TRIGGER COUNTER (Damage, Soul, Drop ONLY — Tells Both Players) ================= */
 function countZoneTriggers(st){
-  const res={total:0,critical:0,draw:0,heal:0,front:0,over:0,removedOver:0};
+  const res={total:0,critical:0,draw:0,heal:0,front:0,over:0,other:0};
   if(!st)return res;
   ['Damage','Soul','Drop'].forEach(z=>{
     (st[z]||[]).forEach(c=>{
       if(!c)return;
-      const tr=(c.tr||'').toLowerCase();
-      if(tr&&res[tr]!==undefined){res[tr]++;res.total++}
+      const tr=(c.tr||'').toLowerCase().trim();
+      if(!tr)return;
+      res.total++;
+      if(Object.prototype.hasOwnProperty.call(res,tr)&&tr!=='total')res[tr]++;
+      else res.other++;
     });
   });
-  res.removedOver=(st.Removed||[]).filter(c=>(c.tr||'').toLowerCase()==='over').length;
   return res;
 }
 function fmtTriggerCount(tc){
   if(!tc)return '0';
-  let s=`${tc.total} total (Crit: ${tc.critical}, Draw: ${tc.draw}, Heal: ${tc.heal}, Front: ${tc.front}, Over: ${tc.over})`;
-  if(tc.removedOver>0)s+=` + Removed OT: ${tc.removedOver}`;
-  return s;
+  return `${tc.total} total (Crit: ${tc.critical||0}, Draw: ${tc.draw||0}, Heal: ${tc.heal||0}, Front: ${tc.front||0}, Over: ${tc.over||0}${tc.other?`, Other: ${tc.other}`:''})`;
 }
 function announceTriggers(){
+  if(GAMEOVER){status('Game Over: trigger counting is locked.');return}
   const myTC=countZoneTriggers(S);
   let msg=`[Trigger Count — Damage/Soul/Drop ONLY] You: ${fmtTriggerCount(myTC)}`;
-  if(BOT&&OPP===BOT){
-    const botTC=countZoneTriggers(BOT);
-    msg+=` | Bot: ${fmtTriggerCount(botTC)}`;
-  }else if(OPP){
-    const oppTC=OPP._tc||countZoneTriggers(OPP);
-    msg+=` | Opponent: ${fmtTriggerCount(oppTC)}`;
+  let oppTC=null;
+  if(OPP){
+    // _tc preserves counts for face-down cards that are masked in the shared board state.
+    oppTC=OPP._tc||countZoneTriggers(OPP);
+    msg+=` | ${BOT&&OPP===BOT?'Bot':'Opponent'}: ${fmtTriggerCount(oppTC)}`;
   }
   say(msg);
   byId('opTitle').textContent='Trigger Count (Damage, Soul & Drop Only)';
-  byId('opSub').textContent='Hand and Deck are excluded. Shared with both players in Chat & Log.';
+  byId('opSub').textContent='Only Damage, Soul, and Drop are counted. Hand, Deck, and Removed are excluded. The result is sent to both players in Chat & Log.';
   const body=byId('opBody');body.innerHTML='';
   const box=document.createElement('div');
   box.style.cssText='background:#0f1422;border:1px solid var(--bd);border-radius:8px;padding:10px;line-height:1.6;font-size:13px';
   let html=`<div><b>Your Damage + Soul + Drop:</b> ${fmtTriggerCount(myTC)}</div>`;
-  if(BOT&&OPP===BOT){
-    html+=`<div style="margin-top:6px"><b>Bot Damage + Soul + Drop:</b> ${fmtTriggerCount(countZoneTriggers(BOT))}</div>`;
-  }else if(OPP){
-    html+=`<div style="margin-top:6px"><b>Opponent Damage + Soul + Drop:</b> ${fmtTriggerCount(OPP._tc||countZoneTriggers(OPP))}</div>`;
-  }
+  if(oppTC)html+=`<div style="margin-top:6px"><b>${BOT&&OPP===BOT?'Bot':'Opponent'} Damage + Soul + Drop:</b> ${fmtTriggerCount(oppTC)}</div>`;
   box.innerHTML=html;
   body.append(box);
   const closeRow=document.createElement('div');closeRow.className='row';closeRow.style.marginTop='10px';
@@ -914,7 +908,7 @@ function mv(from,i,to){
     k.forEach(o=>sendToDropOrOrder(o));
     say('Replaced '+k.map(o=>o.n).join(', ')+' on '+to+'.');
   }
-  if(!FIELD.includes(to)){c.r=false;c.p=0;c.cr=0;c.dr=0;c.valStand=0}
+  if(!FIELD.includes(to)){c.r=false;c.p=0;c.cr=0;c.dr=0;c.valStand=0;c.valStandUsed=false}
   if(to=='Hand'||to=='Drop'||to=='Soul')c.fd=false;
   if(PR&&(to=='RG1'||to=='RG2'||to=='VG'))c.p=(c.p||0)+10000;
   S[to].push(c);
@@ -931,17 +925,46 @@ function standAll(){
   FIELD.forEach(z=>S[z].forEach(c=>c.r=false));sync();
 }
 function standDraw(){if(guardLock())return;standAll();draw()}
-function drive(){
+async function drive(){
   if(guardLock())return;
-  if(S.Deck.length){S.Trig.push(S.Deck.pop());sync()}
-}
-function dmg(){
-  if(guardLock())return;
-  if(S.Deck.length){
-    S.Damage.push(S.Deck.pop());
-    sync();
-    checkOver();
+  if(!S.Deck.length)return status('Deck is empty.');
+  const d=S.Deck.pop();d.nw=true;S.Trig.push(d);sync();
+  const tr=(d.tr||'').toLowerCase();
+  if(!tr){
+    S.Trig.splice(S.Trig.indexOf(d),1);S.Hand.push(d);sync();
+    say('Manual drive check: '+d.n+' (no trigger).');
+    return;
   }
+  if(tr==='heal')await resolveHealTrigger('me',getOppDamageCount());
+  const q=await askTrig(d,'VG','Manual drive check');
+  giveTrig(d,q.pt,q.ct,null);
+  S.Trig.splice(S.Trig.indexOf(d),1);
+  if(tr==='over'){
+    S.Removed.push(d);sync();
+    say('Manual drive check: '+d.n+' [OVER +100M, drew 1, removed].');
+    await resolveOverDriveEffect(d,null);
+  }else{
+    S.Hand.push(d);sync();
+    say('Manual drive check: '+d.n+' ['+tr.toUpperCase()+'].');
+  }
+}
+async function dmg(){
+  if(guardLock())return;
+  if(!S.Deck.length)return status('Deck is empty.');
+  const d=S.Deck.pop();d.nw=true;S.Trig.push(d);sync();
+  const tr=(d.tr||'').toLowerCase();
+  if(tr==='over'){
+    const q=await askTrig(d,'VG','Manual damage check');
+    giveTrig(d,q.pt,q.ct,null); // Base Over effect only: draw 1 and give +100M.
+    S.Trig.splice(S.Trig.indexOf(d),1);S.Removed.push(d);
+    say('Damage check: '+d.n+' [OVER +100M, drew 1, removed]. Additional Over effects do not activate on damage checks.');
+  }else{
+    S.Trig.splice(S.Trig.indexOf(d),1);S.Damage.push(d);
+    if(tr==='heal')await resolveHealTrigger('me',getOppDamageCount());
+    say('Damage check: '+d.n+(tr?' ['+tr.toUpperCase()+']':'')+'.');
+  }
+  sync();
+  checkOver();
 }
 function shuf(){if(guardLock())return;shuffle(S.Deck);sync()}
 function sortHand(){if(guardLock())return;S.Hand.sort((a,b)=>(a.gr||0)-(b.gr||0)||a.n.localeCompare(b.n));sync()}
@@ -953,7 +976,8 @@ function personaRide(){
 
 function pick(z,i){
   if(GAMEOVER){
-    const c=z.startsWith('Marker:')?(S.Markers[z.slice(7)]&&S.Markers[z.slice(7)][i]):(S[z]&&S[z][i]);
+    if(!['Deck','Drop','Hand'].includes(z))return;
+    const c=S[z]&&S[z][i];
     if(c)showInfo(c);
     return;
   }
@@ -1055,11 +1079,11 @@ function cardEl(c,z,i,mine){
   const bonusP=(c.p||0)+(z==='VG'&&isGallActive(sideOwner)?10000:0);
   if(bonusP){const b=document.createElement('b');b.textContent=fmtPow(bonusP);d.append(b)}
   if(c.valStand>0&&!hide){
-    const vt=document.createElement('span');vt.className='valTag';vt.textContent='RE-STAND';d.append(vt);
+    const vt=document.createElement('span');vt.className='valTag';vt.textContent=c.valStandUsed?'RE-STAND USED':'RE-STAND';d.append(vt);
   }
 
   if(mine)d.onclick=e=>{e.stopPropagation();pick(z,i)};
-  else if(!hide)d.onclick=e=>{e.stopPropagation();showInfo(c)};
+  else if(!hide&&(!GAMEOVER||['Deck','Drop','Hand'].includes(z)))d.onclick=e=>{e.stopPropagation();showInfo(c)};
   return d;
 }
 
@@ -1234,19 +1258,14 @@ function render(){
   if(OPP)o.append(side(OPP,false,BOT?'Opponent (Bot)':'Opponent'));
   m.append(side(S,true,'You'));
 
-  /* Opponent quick summary strip when looking at your own board */
-  const os=byId('oppSummary');
-  if(OPP&&!document.body.classList.contains('flip')){
-    os.classList.add('on');
-    os.innerHTML=`<span><b>${BOT?'Bot':'Opponent'}</b> · Hand: <b>${(OPP.Hand||[]).length}</b> · Deck: <b>${(OPP.Deck||[]).length}</b> · Damage: <b>${(OPP.Damage||[]).length}/6</b> · Energy: <b>${OPPE}</b>${OPP_GALL||BOT_GALL?' · <span style="color:#e879f9">Gallmageheld ACTIVE</span>':''}</span>`;
-    const fb=document.createElement('button');fb.style.cssText='padding:4px 9px;font-size:11.5px';fb.textContent='View Opp Board';fb.onclick=toggleFlip;
-    os.append(fb);
-  }else{
-    os.classList.remove('on');
-  }
-
-  /* Lock gameplay buttons on Game Over */
-  document.querySelectorAll('#bar .gp').forEach(btn=>{btn.disabled=GAMEOVER});
+  /* Game-over lock: only New Game and Flip View remain available in the top bar. */
+  document.querySelectorAll('#topBar button').forEach(btn=>{
+    btn.disabled=GAMEOVER && btn.id!=='newGameBtn' && btn.id!=='flipBtn';
+  });
+  document.querySelectorAll('#bar button').forEach(btn=>{btn.disabled=GAMEOVER});
+  document.querySelectorAll('#chatWrap button, #chatWrap input').forEach(el=>{el.disabled=GAMEOVER});
+  byId('chatHead').style.pointerEvents=GAMEOVER?'none':'auto';
+  byId('dbgBtn').style.display=(!GAMEOVER&&ACCT&&ACCT.admin)?'':'none';
   byId('gb').style.display=(!GAMEOVER&&(PVP_DEF||cur))?'':'none';
   renderGameOverUI();
 
@@ -1368,7 +1387,7 @@ function pub(){
   }
   return p;
 }
-function send(){if(conn&&conn.open)conn.send({s:pub(),e:ENERGY,gall:GALL_BUFF})}
+function send(){if(conn&&conn.open)conn.send({s:pub(),e:ENERGY,gall:GALL_BUFF,amar:AMAR_BUFF})}
 function sync(){render();send();checkOver()}
 
 function openNet(){updNetOrderUI();byId('mNet').showModal()}
@@ -1408,6 +1427,7 @@ function setup(c){
   c.on('data',d=>{
     if(d.e!=null)OPPE=d.e;
     if(d.gall!=null)OPP_GALL=Boolean(d.gall);
+    if(d.amar!=null)OPP_AMAR=Boolean(d.amar);
     if(d.s){OPP=d.s;render();checkOver()}
     if(d.type==='gameover_reveal'){
       if(!OPP)OPP=blank();
@@ -1856,6 +1876,28 @@ function giveTrig(d,pt,ct,A){
   return o;
 }
 
+function doubleFrontRow(st,sideOwner,attack){
+  ['VG','RG1','RG2'].forEach(k=>{
+    const u=st&&st[k]&&st[k][0];if(!u)return;
+    const oldPower=vgP(u,k,sideOwner);
+    const oldCrit=unitCrit(u,k,sideOwner);
+    u.p=(u.p||0)+oldPower;
+    u.cr=(u.cr||0)+oldCrit;
+    if(attack&&attack.z===k){
+      attack.p=(attack.p||0)+oldPower;
+      if(attack.cr!=null)attack.cr+=oldCrit;
+      if(attack.crit!=null)attack.crit+=oldCrit;
+    }
+  });
+}
+
+function isUnitCard(c){
+  if(!c)return false;
+  const text=((c.n||'')+' '+(c.g||'')+' '+(c.e||'')).toLowerCase();
+  return !/\b(normal|blitz|set)\s+order\b|\border\s+card\b/.test(text)
+    && /\bg\s*[0-4]\b/i.test((c.g||'')+' '+(c.n||''));
+}
+
 /* ALL 8 OVER TRIGGER DRIVE-CHECK ADDITIONAL EFFECTS (Player) */
 async function resolveOverDriveEffect(card,A){
   let kind=detectOverKind(card);
@@ -1881,19 +1923,8 @@ async function resolveOverDriveEffect(card,A){
     note='[Gallmageheld] All game: during your turn, all your Vanguards get +10,000 Power and +1 Critical! ';
   }
   else if(kind==='eldobreath'){
-    ['VG','RG1','RG2'].forEach(k=>{
-      const u=S[k]&&S[k][0];if(!u)return;
-      const curP=vgP(u,k,'me');
-      const curC=unitCrit(u,k,'me');
-      u.p=(u.p||0)+curP;
-      u.cr=(u.cr||0)+curC;
-      if(A&&A.z===k){
-        A.p+=curP;
-        if(A.cr!=null)A.cr+=curC;
-        if(A.crit!=null)A.crit+=curC;
-      }
-    });
-    note='[Eldobreath] Doubled Power and Critical of all front-row units until end of turn! ';
+    doubleFrontRow(S,'me',A);
+    note='[Eldobreath] Doubled the Power and Critical of all front-row units until end of turn! ';
   }
   else if(kind==='amartinoa'){
     AMAR_BUFF=true;
@@ -1967,18 +1998,19 @@ async function resolveOverDriveEffect(card,A){
       );
     }
     if(chosenRG&&S[chosenRG]&&S[chosenRG][0]){
-      S[chosenRG][0].valStand=1;
+      S[chosenRG][0].valStand=1;S[chosenRG][0].valStandUsed=false;
       note='[Valnout] '+S[chosenRG][0].n+' ('+chosenRG+') gains 1/Turn end-of-battle Stand for this turn! ';
     }else{
       let callNote='';
       if(S.Deck.length){const dr=S.Deck.pop();dr.nw=true;S.Hand.push(dr)}
-      if(S.Hand.length){
-        const hi=await askCardFromList('Valnout — Call 1 Unit from Hand','You drew 1 card! Choose 1 unit from your Hand to call to (RC), or Skip:',S.Hand,'Skip Calling');
-        if(hi>=0&&S.Hand[hi]){
+      const callable=S.Hand.filter(isUnitCard);
+      if(callable.length){
+        const hi=await askCardFromList('Valnout — Call 1 Unit from Hand','You drew 1 card! Choose up to 1 unit card from your Hand to call to (RC), or Skip:',callable,'Skip Calling');
+        if(hi>=0&&callable[hi]){
           const dest=await new Promise(res=>{
             const m=byId('mOverPick'),body=byId('opBody');
             byId('opTitle').textContent='Valnout — Choose Rear-guard Circle';
-            byId('opSub').textContent='Call '+S.Hand[hi].n+' to which Rear-guard circle?';
+            byId('opSub').textContent='Call '+callable[hi].n+' to which Rear-guard circle?';
             body.innerHTML='';
             m.oncancel=e=>e.preventDefault();
             const r=document.createElement('div');r.className='row';
@@ -1991,15 +2023,18 @@ async function resolveOverDriveEffect(card,A){
             body.append(r);m.showModal();
           });
           if(dest){
-            const unit=S.Hand.splice(hi,1)[0];
-            unit.fd=false;unit.r=false;unit.p=PR&&(dest==='RG1'||dest==='RG2')?10000:0;
+            const selected=callable[hi];
+            const handIndex=S.Hand.indexOf(selected);
+            if(handIndex<0)return;
+            const unit=S.Hand.splice(handIndex,1)[0];
+            unit.fd=false;unit.r=false;unit.p=PR&&(dest==='RG1'||dest==='RG2')?10000:0;unit.valStand=0;unit.valStandUsed=false;
             if(S[dest].length)S[dest].splice(0).forEach(o=>sendToDropOrOrder(o));
             S[dest].push(unit);
             callNote=' Called '+unit.n+' to '+dest+'.';
           }
         }
       }
-      note='[Valnout] Did not choose an R → Drew 1 card.'+callNote+' ';
+      note='[Valnout] No rear-guard chosen: drew 1 card and called up to 1 unit from Hand.'+callNote+' ';
     }
   }
   sync();
@@ -2008,15 +2043,18 @@ async function resolveOverDriveEffect(card,A){
 }
 
 /* Trigger Valnout 1/Turn end-of-battle Stand for attacking Rear-guard */
-function triggerValnoutEndOfBattle(atkZone){
+function triggerValnoutEndOfBattle(atkZone,sideOwner='me'){
   if(!atkZone||atkZone==='VG')return '';
-  const u=S[atkZone]&&S[atkZone][0];
-  if(u&&u.valStand>0){
-    u.valStand=0;
+  const st=sideOwner==='bot'?BOT:S;
+  const u=st&&st[atkZone]&&st[atkZone][0];
+  if(u&&u.valStand>0&&!u.valStandUsed){
+    u.valStandUsed=true;
     u.r=false;
     const msg='Valnout effect (1/Turn): '+u.n+' stands at the end of the battle! ';
-    say(msg.trim());
-    sync();
+    if(sideOwner==='bot'&&!GAMEOVER&&!atkQ.some(x=>x.z===atkZone)){
+      atkQ.push({z:atkZone,p:vgP(u,atkZone,'bot'),n:u.n,cr:unitCrit(u,atkZone,'bot'),tz:'VG'});
+    }
+    if(sideOwner==='me'){say(msg.trim());sync()}
     return msg;
   }
   return '';
@@ -2287,22 +2325,15 @@ async function onPvpResult(res){
   for(let k=0;k<res.crit&&S.Deck.length&&!GAMEOVER;k++){
     const d=S.Deck.pop();d.nw=true;S.Trig.push(d);sync();
     const tr=(d.tr||'').toLowerCase();
-    if(!tr){
-      S.Trig.splice(S.Trig.indexOf(d),1);S.Damage.push(d);sync();
-      msg+=d.n+'. ';
-      if(checkOver())break;
-      continue;
-    }
-    if(tr==='heal')msg+=await resolveHealTrigger('me',getOppDamageCount());
-    const q=await askTrig(d,'VG','Damage check ('+(k+1)+'/'+res.crit+')');
-    giveTrig(d,q.pt,q.ct,null);
-    S.Trig.splice(S.Trig.indexOf(d),1);
     if(tr==='over'){
-      S.Removed.push(d);
+      const q=await askTrig(d,'VG','Damage check ('+(k+1)+'/'+res.crit+')');
+      giveTrig(d,q.pt,q.ct,null); // Damage checks get the Over base effect, never its card-specific effect.
+      S.Trig.splice(S.Trig.indexOf(d),1);S.Removed.push(d);
       msg+=d.n+' [OVER +100M, drew 1, removed — no damage taken]! ';
     }else{
-      S.Damage.push(d);
-      msg+=d.n+' ['+tr+']! ';
+      S.Trig.splice(S.Trig.indexOf(d),1);S.Damage.push(d);
+      if(tr==='heal')msg+=await resolveHealTrigger('me',getOppDamageCount());
+      msg+=d.n+(tr?' ['+tr.toUpperCase()+']':'')+'! ';
     }
     sync();
     if(checkOver())break;
@@ -2328,7 +2359,7 @@ function botStart(){
   byId('mBot').close();
   if(!S.Deck.length&&!S.VG.length)startGame();
   const d=parse(byId('bd').value.trim()||DEFBOT);
-  GAMEOVER=false;GO_WINNER='';BOT_GALL=false;BOT_AMAR=false;GALL_BUFF=false;AMAR_BUFF=false;
+  GAMEOVER=false;GO_WINNER='';BOT_GALL=false;BOT_AMAR=false;GALL_BUFF=false;AMAR_BUFF=false;OPP_GALL=false;OPP_AMAR=false;
   const B=blank();
   B.Ride=d.Ride.sort((a,b)=>a.gr-b.gr);
   B.Deck=d.Deck;B.G=d.G;shuffle(B.Deck);
@@ -2346,7 +2377,7 @@ function botTurn(){
   if(!BOT||GAMEOVER)return;
   const B=BOT;
   BOT_AMAR=false;
-  FIELD.forEach(z=>B[z].forEach(c=>{c.r=false;c.p=0;c.cr=0;c.valStand=0}));
+  FIELD.forEach(z=>B[z].forEach(c=>{c.r=false;c.p=0;c.cr=0;c.valStand=0;c.valStandUsed=false}));
   if(!B.Deck.length){GAMEOVER=true;GO_WINNER='Bot Decked Out — You Win!';say(GO_WINNER);render();return}
   B.Hand.push(B.Deck.pop());
   OPPE=Math.min(10,OPPE+3);
@@ -2384,7 +2415,7 @@ function nextBotAtk(){
   const B=BOT;
   if(!atkQ.length){
     B.Trig.splice(0).forEach(c=>B.Drop.push(c));
-    FIELD.forEach(z=>B[z].forEach(c=>{c.p=0;c.cr=0;c.valStand=0}));
+    FIELD.forEach(z=>B[z].forEach(c=>{c.p=0;c.cr=0;c.valStand=0;c.valStandUsed=false}));
     BOT_AMAR=false;cur=null;myTurn=true;
     say('Bot ended turn. Tap Start turn for your turn!');
     phUI();sync();return;
@@ -2398,6 +2429,7 @@ function nextBotAtk(){
 async function botRes(){
   if(GAMEOVER||!cur)return;
   const B=BOT;
+  const atkZone=cur.z;
   const pgActive=hasSentinel(S.Guard);
   const sh=guardTotal(S.Guard,EXTRA_GUARD);
   S.Guard.splice(0).forEach(c=>{delete c._from;sendToDropOrOrder(c)});
@@ -2415,16 +2447,69 @@ async function botRes(){
     p+=o.p;cr+=o.cr;
     if(tr==='over'){
       B.Trig.splice(B.Trig.indexOf(d),1);B.Removed.push(d);
+      // Base Over Trigger effect: draw 1, remove it, and give +100M to one unit (Bot chooses its attacker).
+      if(B[cur.z]&&B[cur.z][0])B[cur.z][0].p=(B[cur.z][0].p||0)+OT_POWER;
       m+='[OVER +100M, drew 1, removed] ';
       const kind=detectOverKind(d);
-      if(kind==='dragveda'&&B.VG[0]){B.VG[0].r=false;atkQ.push({z:'VG',p:vgP(B.VG[0],'VG','bot'),n:B.VG[0].n,cr:unitCrit(B.VG[0],'VG','bot'),tz:'VG'});m+='[Dragveda stands VG!] '}
-      else if(kind==='gallmageheld'){BOT_GALL=true;p+=10000;cr+=1;m+='[Gallmageheld active!] '}
-      else if(kind==='eldobreath'){p*=2;cr*=2;m+='[Eldobreath doubled front row!] '}
-      else if(kind==='amartinoa'){BOT_AMAR=true;m+='[Amartinoa: Bot RGs drive check!] '}
-      else if(kind==='blessfavor'){if(B.Deck.length)B.Hand.push(B.Deck.pop());p+=10000;cr+=1;m+='[Blessfavor +10k/+1C/Draw] '+await resolveHealTrigger('bot')}
-      else if(kind==='olbaria'){p+=OT_POWER;m+='[Olbaria +100M!] '}
-      else if(kind==='idosfaro'){if(B.Drop.length)B.Hand.push(B.Drop.pop());cr+=1;m+='[Idosfaro +1C & Drop→Hand] '}
-      else if(kind==='valnout'){if(B.Deck.length)B.Hand.push(B.Deck.pop());m+='[Valnout triggered] '}
+      if(kind==='dragveda'&&B.VG[0]){
+        const wasRested=B.VG[0].r;
+        B.VG[0].r=false;
+        if(wasRested&&!atkQ.some(x=>x.z==='VG'))atkQ.push({z:'VG',p:vgP(B.VG[0],'VG','bot'),n:B.VG[0].n,cr:unitCrit(B.VG[0],'VG','bot'),tz:'VG'});
+        m+='[Dragveda: stand a Vanguard] ';
+      }
+      else if(kind==='gallmageheld'){
+        BOT_GALL=true;
+        if(cur.z==='VG'){p+=10000;cr+=1}
+        m+='[Gallmageheld: all Vanguards +10k/+1 Critical during Bot turns for the rest of this fight] ';
+      }
+      else if(kind==='eldobreath'){
+        const ctx={z:cur.z,p,cr};doubleFrontRow(B,'bot',ctx);p=ctx.p;cr=ctx.cr;
+        // Future queued attacks use the now-doubled effective stats as well.
+        atkQ.forEach(x=>{
+          const u=B[x.z]&&B[x.z][0];
+          if(u){x.p=vgP(u,x.z,'bot');x.cr=unitCrit(u,x.z,'bot')}
+        });
+        m+='[Eldobreath: doubled front-row Power and Critical] ';
+      }
+      else if(kind==='amartinoa'){
+        BOT_AMAR=true;
+        m+='[Amartinoa: Bot rear-guard battles also perform drive checks until end of turn] ';
+      }
+      else if(kind==='blessfavor'){
+        if(B.Deck.length)B.Hand.push(B.Deck.pop());
+        ['VG','RG1','RG2'].forEach(k=>{
+          if(B[k]&&B[k][0])B[k][0].p=(B[k][0].p||0)+10000;
+          if(cur.z===k)p+=10000;
+        });
+        const critZone=(B[cur.z]&&B[cur.z][0])?cur.z:FIELD.find(k=>B[k]&&B[k].length);
+        if(critZone&&B[critZone][0]){B[critZone][0].cr=(B[critZone][0].cr||0)+1;if(critZone===cur.z)cr+=1}
+        m+='[Blessfavor: extra draw, front row +10k, choose a unit for +1 Critical] '+await resolveHealTrigger('bot');
+      }
+      else if(kind==='olbaria'){
+        if(B[cur.z]&&B[cur.z][0])B[cur.z][0].p=(B[cur.z][0].p||0)+OT_POWER;
+        p+=OT_POWER;m+='[Olbaria: additional +100M to a unit] ';
+      }
+      else if(kind==='idosfaro'){
+        if(B.Drop.length)B.Hand.push(B.Drop.pop());
+        const critZone=(B[cur.z]&&B[cur.z][0])?cur.z:FIELD.find(k=>B[k]&&B[k].length);
+        if(critZone&&B[critZone][0]){B[critZone][0].cr=(B[critZone][0].cr||0)+1;if(critZone===cur.z)cr+=1}
+        m+='[Idosfaro: Drop to Hand and a unit gets +1 Critical] ';
+      }
+      else if(kind==='valnout'){
+        const standRG=['RG1','RG2','RG3','RG4','RG5'].find(k=>B[k]&&B[k][0]&&!B[k][0].r);
+        if(standRG){B[standRG][0].valStand=1;m+='[Valnout: '+B[standRG][0].n+' gains the once-per-turn end-of-battle Stand ability for this turn] ';}
+        else{
+          if(B.Deck.length)B.Hand.push(B.Deck.pop());
+          const candidate=B.Hand.find(isUnitCard);
+          if(candidate){
+            const idx=B.Hand.indexOf(candidate);const unit=B.Hand.splice(idx,1)[0];
+            const dest=['RG1','RG2','RG3','RG4','RG5'].find(k=>!B[k].length)||'RG3';
+            if(B[dest].length)B.Drop.push(B[dest].splice(0,1)[0]);
+            unit.r=false;unit.p=0;unit.cr=0;B[dest].push(unit);
+            m+='[Valnout: no standing rear-guard chosen, drew 1 and called '+unit.n+' to '+dest+'] ';
+          }else m+='[Valnout: no standing rear-guard; drew 1, no unit card available to call] ';
+        }
+      }
     }else{
       B.Trig.splice(B.Trig.indexOf(d),1);B.Hand.push(d);
       m+='Drive: '+d.n+(tr?' ['+tr+']':'')+'. ';
@@ -2437,24 +2522,23 @@ async function botRes(){
     for(let k=0;k<cr&&S.Deck.length&&!GAMEOVER;k++){
       const d=S.Deck.pop();d.nw=true;S.Trig.push(d);sync();
       const tr=(d.tr||'').toLowerCase();
-      if(!tr){
-        S.Trig.splice(S.Trig.indexOf(d),1);S.Damage.push(d);sync();
-        m+=d.n+'. ';
-        if(checkOver())break;
-        continue;
+      if(tr==='over'){
+        const q=await askTrig(d,'VG','Damage check');
+        giveTrig(d,q.pt,q.ct,null); // Base Over Trigger effect only on a damage check.
+        S.Trig.splice(S.Trig.indexOf(d),1);S.Removed.push(d);
+        m+=d.n+' [OVER +100M, drew 1, removed; no additional effect]! ';
+      }else{
+        S.Trig.splice(S.Trig.indexOf(d),1);S.Damage.push(d);
+        if(tr==='heal')m+=await resolveHealTrigger('me',B.Damage.length);
+        m+=d.n+(tr?' ['+tr.toUpperCase()+']':'')+'! ';
       }
-      if(tr==='heal')m+=await resolveHealTrigger('me',B.Damage.length);
-      const q=await askTrig(d,'VG','Damage check');
-      giveTrig(d,q.pt,q.ct,null);
-      S.Trig.splice(S.Trig.indexOf(d),1);
-      if(tr==='over'){S.Removed.push(d);m+=d.n+' [OVER +100M, drew 1, removed]! '}
-      else{S.Damage.push(d);m+=d.n+' ['+tr+']! '}
       sync();
       if(checkOver())break;
     }
   }else{
     m+=pgActive?'PERFECT GUARDED! ':('GUARDED ('+fmtNum(p)+' vs '+fmtNum(need)+')! ');
   }
+  if(!GAMEOVER)m+=triggerValnoutEndOfBattle(atkZone,'bot');
   say(m);sync();
   if(!GAMEOVER)setTimeout(nextBotAtk,350);
 }
@@ -2550,24 +2634,15 @@ async function atkDmg(){
     for(let k=0;k<A.cr&&B.Deck.length&&!GAMEOVER;k++){
       const d=B.Deck.pop();
       const tr=(d.tr||'').toLowerCase();
-      if(tr==='heal'&&B.Damage.length>=S.Damage.length&&B.Damage.length>0){
-        const fd=B.Damage.filter(c=>c.fd);
-        const hCard=fd.length?fd[fd.length-1]:B.Damage[B.Damage.length-1];
-        B.Damage.splice(B.Damage.indexOf(hCard),1);hCard.fd=false;B.Drop.push(hCard);
-        m+='Bot healed '+hCard.n+'. ';
-      }
       if(tr==='over'){
         B.Removed.push(d);
         if(B.Deck.length)B.Hand.push(B.Deck.pop());
         if(B.VG[0])B.VG[0].p=(B.VG[0].p||0)+OT_POWER;
-        m+='Bot damage checked OVER TRIGGER (+100M, drew 1, removed)! ';
+        m+='Bot damage checked OVER TRIGGER (+100M, drew 1, removed; no additional effect on damage check)! ';
       }else{
         B.Damage.push(d);
-        if(tr==='critical'||tr==='draw'||tr==='heal'||tr==='front'){
-          if(tr==='draw'&&B.Deck.length)B.Hand.push(B.Deck.pop());
-          if(B.VG[0])B.VG[0].p=(B.VG[0].p||0)+10000;
-        }
-        m+='Bot dmg: '+d.n+(tr?' ['+tr+']':'')+'. ';
+        if(tr==='heal')m+=await resolveHealTrigger('bot',S.Damage.length);
+        m+='Bot dmg: '+d.n+(tr?' ['+tr.toUpperCase()+']':'')+'. ';
       }
       sync();
       if(checkOver())break;
@@ -2577,7 +2652,7 @@ async function atkDmg(){
   }
   const atkZone=A.z;
   AT=null;
-  m+=triggerValnoutEndOfBattle(atkZone);
+  if(!GAMEOVER)m+=triggerValnoutEndOfBattle(atkZone);
   say(m);sync();
 }
 
@@ -2628,6 +2703,10 @@ function checkOver(){
   say('GAME OVER! '+GO_WINNER+' Board is locked; inspect Deck, Drop, or Hand.');
   if(ACCT)recGame(!me6,BOT?'bot':'pvp');
 
+  // Close any dialog that could continue a gameplay action. Inspection dialogs may be reopened from the banner.
+  ['mGuard','mTrig','mHeal','mBat','mOverPick','mLook','mTok','mDeck','mBot','mNet','mAcct','mFc','mDbg','mView','mInfo'].forEach(id=>{
+    const dlg=byId(id);if(dlg&&dlg.open)dlg.close();
+  });
   if(conn&&conn.open){
     conn.send({type:'gameover_reveal',deck:S.Deck,hand:S.Hand,drop:S.Drop});
     send();
@@ -2662,7 +2741,7 @@ function shareDeck(){
 }
 
 /* ================= ACCOUNT, FRIENDS & ADMIN DEBUG ================= */
-const ADMIN={n:'cloud',salt:'vgsalt1',h:'5edfd5b5160d613585c6d00d04aced36df5b9602a1da2ff1f89598b5b9703b8c'};
+const ADMIN={n:'cloud',salt:'vgsalt1',h:'5edfd5b5160d613585c6d00d04aced36df5b9602a1da2ff1f0f00c7a2ed0e397'};
 let ACCT=null,uPeer=null,chatWith=null;
 const uslug=n=>n.toLowerCase().replace(/[^a-z0-9]/g,'');
 async function hpw(n,pw,salt){
@@ -2704,7 +2783,7 @@ function setAcct(name,admin,tok){
   renderLib();
 }
 function doLogout(){ACCT=null;localStorage.removeItem('vgcur');byId('acBtn').textContent='Account';byId('dbgBtn').style.display='none';showAcct()}
-function openAcct(){showAcct();byId('mAcct').showModal()}
+function openAcct(){if(GAMEOVER)return;showAcct();byId('mAcct').showModal()}
 function showAcct(){
   byId('acOut').style.display=ACCT?'none':'block';
   byId('acIn').style.display=ACCT?'block':'none';
@@ -2736,6 +2815,7 @@ function sendFc(){}
 /* Admin Debug & Over Trigger Tester */
 const T=(n,g,e='',kind='')=>({id:++uid,n,g,e,...(kind?{kind}:{}),...meta(n+' '+g,e)});
 function openDbg(){
+  if(GAMEOVER||!ACCT||!ACCT.admin)return;
   byId('dbgState').textContent='Damage: '+S.Damage.length+' | Opp Dmg: '+(OPP?OPP.Damage.length:0)+' | Gallmageheld: '+GALL_BUFF+' | Amartinoa: '+AMAR_BUFF+' | GameOver: '+GAMEOVER;
   byId('mDbg').showModal();
 }
