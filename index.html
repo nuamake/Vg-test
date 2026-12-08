@@ -6,14 +6,22 @@
 <style>
 :root{--bg:#10131c;--pn:#1a1f2e;--bd:#2d3550;--tx:#e8ecf5;--mu:#8b95b3;--ac:#5b8cff;--cd:#f4f1e6;--ct:#1b1b1b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--tx);font:13px system-ui,sans-serif;padding-bottom:90px}
-#bar{position:fixed;bottom:0;left:0;right:0;z-index:5;background:var(--pn);border-top:1px solid var(--bd);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));display:flex;gap:5px;flex-direction:column}#bt{display:flex;gap:5px;overflow-x:auto;width:100%;padding-bottom:2px}#bt button{flex:none}
-button{background:#273050;color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:7px 10px;font-size:12px}
-button.p{background:var(--ac);border-color:var(--ac)}
-#st{color:var(--mu);font-size:11px;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.side.opp .c{width:36px;height:50px;font-size:7px;padding:2px}.side.opp .c.r{margin:6px 7px}.side.opp .zone{min-height:62px;padding:2px}.side.opp .misc{grid-template-columns:repeat(auto-fill,minmax(70px,1fr))}.side.opp .field{max-width:240px}
+body{margin:0;background:var(--bg);color:var(--tx);font:13px system-ui,sans-serif;padding-bottom:130px}
+#bar{position:fixed;bottom:0;left:0;right:0;z-index:5;background:var(--pn);border-top:1px solid var(--bd);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));display:flex;gap:5px;flex-direction:column}
+#bt{display:flex;gap:5px;overflow-x:auto;width:100%;padding-bottom:2px}
+#bt button{flex:none}
+button{background:#273050;color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:7px 10px;font-size:12px;cursor:pointer}
+button.p{background:var(--ac);border-color:var(--ac);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+#st{color:var(--mu);font-size:11px;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.side.opp .c{width:36px;height:50px;font-size:7px;padding:2px}
+.side.opp .c.r{margin:6px 7px}
+.side.opp .zone{min-height:62px;padding:2px}
+.side.opp .misc{grid-template-columns:repeat(auto-fill,minmax(70px,1fr))}
+.side.opp .field{max-width:240px}
 .side{padding:6px;border-bottom:2px solid var(--bd)}
-.side.opp{opacity:.9;transform-origin:center}
-.side h3{margin:2px 0 6px;font-size:12px;color:var(--mu)}
+.side.opp{opacity:.92;transform-origin:center}
+.side h3{margin:2px 0 6px;font-size:12px;color:var(--mu);display:flex;justify-content:space-between;align-items:center}
 .field{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;max-width:330px;margin:0 auto 6px}
 .misc{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:5px}
 .zone{background:var(--pn);border:1px dashed var(--bd);border-radius:8px;min-height:92px;padding:3px;position:relative}
@@ -23,48 +31,97 @@ button.p{background:var(--ac);border-color:var(--ac)}
 .c{width:48px;height:66px;background:var(--cd);color:var(--ct);border-radius:5px;font-size:8.5px;line-height:1.1;padding:3px;overflow:hidden;position:relative;border:2px solid transparent;word-break:break-word}
 .c.fd{background:repeating-linear-gradient(45deg,#3b2a66,#3b2a66 4px,#2a1d4a 4px,#2a1d4a 8px);color:#bba8ff}
 .c.r{transform:rotate(90deg);margin:8px 9px}
-.z-Crest .c{width:72px;height:50px}.side.opp .z-Crest .c{width:54px;height:38px}.big .c{width:72px;height:100px;font-size:11px;padding:4px}#mGuard{width:min(96vw,560px)}.cap{text-align:center;font-size:12px;font-weight:700}.c.nw{border-color:#35d07f}.c.im{color:transparent}.c.sel{border-color:#ff9d2e;box-shadow:0 0 0 2px #ff9d2e88}
-.c b{position:absolute;right:2px;bottom:1px;color:#c0182b;font-size:9px}
+.z-Crest .c{width:72px;height:50px}.side.opp .z-Crest .c{width:54px;height:38px}
+.big .c{width:72px;height:100px;font-size:11px;padding:4px}
+#mGuard{width:min(96vw,560px)}
+.cap{text-align:center;font-size:12px;font-weight:700}
+.c.nw{border-color:#35d07f}
+.c.im{color:transparent}
+.c.sel{border-color:#ff9d2e;box-shadow:0 0 0 2px #ff9d2e88}
+.c b{position:absolute;right:2px;bottom:1px;color:#c0182b;font-size:9px;background:#fffc;padding:0 2px;border-radius:2px}
 .hand{display:flex;gap:4px;overflow-x:auto;padding:6px 0}
 .hand .c{flex:none;width:58px;height:80px;font-size:10px}
 #act{position:fixed;bottom:var(--dh,120px);left:0;right:0;background:var(--pn);border-top:1px solid var(--bd);padding:8px;display:none;gap:5px;flex-wrap:wrap;z-index:6;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
 #act.on{display:flex}
 dialog{background:var(--pn);color:var(--tx);border:1px solid var(--bd);border-radius:12px;width:min(96vw,640px);max-height:92vh}
 dialog::backdrop{background:#000a}
-textarea,input{width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px;font:12px monospace}
+textarea,input,select{width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px;font:12px monospace}
 textarea{height:200px}
-.vw{display:flex;flex-wrap:wrap;gap:8px;max-height:68vh;overflow:auto}.vw .c{width:78px;height:108px;font-size:11px;padding:4px}dialog button{font-size:14px;padding:10px 12px}
+.vw{display:flex;flex-wrap:wrap;gap:8px;max-height:68vh;overflow:auto}
+.vw .c{width:78px;height:108px;font-size:11px;padding:4px}
+dialog button{font-size:14px;padding:10px 12px}
+/* Chat Box */
+#chatWrap{margin:6px;background:var(--pn);border:1px solid var(--bd);border-radius:10px;overflow:hidden}
+#chatHead{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;background:#161b29;font-size:11px;color:var(--mu);cursor:pointer}
+#chatBody{padding:6px}
+#chatMsgs{max-height:96px;overflow-y:auto;display:flex;flex-direction:column;gap:3px;font-size:12px;margin-bottom:6px}
+.cm{line-height:1.35;word-break:break-word}
+.cm.me b{color:#7aa2ff}
+.cm.opp b{color:#35d07f}
+.cm.sys{color:var(--mu);font-size:11px}
+#chatRow{display:flex;gap:5px}
+#chatIn{flex:1;font-family:system-ui;padding:6px 8px}
+.badge{background:#e04f5f;color:#fff;border-radius:99px;padding:1px 6px;font-size:10px;font-weight:700;margin-left:5px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 </style></head><body>
+
 <div id="bar">
-<div id="st" onclick="openLog()">Offline. Load a deck, then tap New game. (Tap here for the log.)</div>
-<div id="ph" style="width:100%;background:#1d2644;border-radius:8px;padding:6px 8px"><b id="pn">Not started</b><div id="pt" style="color:var(--mu);font-size:11px;margin-top:2px"></div><div style="margin-top:5px;display:flex;gap:5px"><button class="p" id="pb" onclick="nextPhase()">Start turn</button><button id="rb" onclick="rideNow()" style="display:none">Ride</button></div></div>
-<div id="bt">
-<button class="p" onclick="endTurn()">End turn</button>
-<button class="p" onclick="personaRide()">Persona ride</button>
-<button class="p" onclick="rideFrom()">Ride from...</button>
-<button onclick="byId('opp').hidden=!byId('opp').hidden">Hide/show opp</button>
-<button class="p" onclick="draw()">Draw</button>
-<button onclick="standDraw()">Stand+Draw</button>
-<button onclick="drive()">Drive</button>
-<button onclick="dmg()">Damage chk</button>
-<button onclick="shuf()">Shuffle</button>
-<button onclick="standAll()">Stand all</button>
-<button onclick="sortHand()">Sort hand</button>
-<button onclick="byId('mDeck').showModal()">Deck</button>
-<button onclick="byId('mNet').showModal()">Play online</button>
-<button onclick="byId('mBot').showModal()">Bot</button>
-<button onclick="botTurn()">Bot turn</button>
-<button onclick="byId('mLook').showModal()">Look top</button>
-<button onclick="byId('mTok').showModal()">Token</button>
-<button onclick="say('Dice: '+(1+Math.floor(Math.random()*6)))">Dice</button>
-<button onclick="say(Math.random()<.5?'Coin: heads':'Coin: tails')">Coin</button>
-<button onclick="chat()">Chat</button>
-<button onclick="openLog()">Log</button>
-<button onclick="JP=!JP;render()">EN/JP</button>
-<button onclick="startGame()">New game</button>
+  <div id="st" onclick="openLog()">Offline. Load a deck, then tap New game. (Tap here for full log.)</div>
+  <div id="ph" style="width:100%;background:#1d2644;border-radius:8px;padding:6px 8px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+      <b id="pn">Not started</b>
+      <span id="turnBadge" style="font-size:11px;color:var(--mu)"></span>
+    </div>
+    <div id="pt" style="color:var(--mu);font-size:11px;margin-top:2px"></div>
+    <div style="margin-top:5px;display:flex;gap:5px;flex-wrap:wrap">
+      <button class="p" id="pb" onclick="nextPhase()">Start turn</button>
+      <button id="rb" onclick="rideNow()" style="display:none">Ride</button>
+      <button id="gb" onclick="guardModal()" style="display:none;background:#c0392b;border-color:#c0392b;color:#fff">Resume Guard</button>
+    </div>
+  </div>
+  <div id="bt">
+    <button class="p" onclick="endTurn()">End turn</button>
+    <button class="p" onclick="personaRide()">Persona ride</button>
+    <button onclick="rideFrom()">Ride from...</button>
+    <button onclick="byId('opp').hidden=!byId('opp').hidden">Hide/show opp</button>
+    <button class="p" onclick="draw()">Draw</button>
+    <button onclick="standDraw()">Stand+Draw</button>
+    <button onclick="drive()">Drive</button>
+    <button onclick="dmg()">Damage chk</button>
+    <button onclick="shuf()">Shuffle</button>
+    <button onclick="standAll()">Stand all</button>
+    <button onclick="sortHand()">Sort hand</button>
+    <button onclick="byId('mDeck').showModal()">Deck</button>
+    <button onclick="openNet()">Play online</button>
+    <button onclick="byId('mBot').showModal()">Bot</button>
+    <button onclick="botTurn()">Bot turn</button>
+    <button onclick="byId('mLook').showModal()">Look top</button>
+    <button onclick="byId('mTok').showModal()">Token</button>
+    <button onclick="say('Dice: '+(1+Math.floor(Math.random()*6)))">Dice</button>
+    <button onclick="say(Math.random()<.5?'Coin: heads':'Coin: tails')">Coin</button>
+    <button onclick="toggleChat(true)">Chat</button>
+    <button onclick="openLog()">Log</button>
+    <button onclick="JP=!JP;render()">EN/JP</button>
+    <button onclick="startGame()">New game</button>
+  </div>
 </div>
+
+<div id="chatWrap">
+  <div id="chatHead" onclick="toggleChat()">
+    <span>Chat &amp; Match Feed <span id="chatBadge" class="badge" style="display:none">0</span></span>
+    <span id="chatToggleTxt">Hide</span>
+  </div>
+  <div id="chatBody">
+    <div id="chatMsgs"><div class="cm sys">Welcome! Load a deck and start a Bot or Online match.</div></div>
+    <div id="chatRow">
+      <input id="chatIn" placeholder="Type a message to opponent..." onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="p" onclick="sendChat()">Send</button>
+    </div>
+  </div>
 </div>
-<div id="opp"></div><div id="me"></div>
+
+<div id="opp"></div>
+<div id="me"></div>
 <div id="act"></div>
 
 <dialog id="mDeck"><h3>Decklist</h3>
@@ -74,138 +131,1027 @@ textarea{height:200px}
 <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><button class="p" onclick="saveDeck()">Save &amp; New game</button><button onclick="saveLib()">Save to my list</button><button onclick="shareDeck()">Share link</button><button onclick="byId('mDeck').close()">Close</button></div>
 <div id="dlist" style="margin-top:10px"></div></dialog>
 
-<dialog id="mNet"><h3>Play online (no server)</h3>
+<dialog id="mNet"><h3>Play online (peer-to-peer)</h3>
+<p style="color:var(--mu);font-size:11px;margin:0 0 8px">Connect directly with a friend. Card pictures, turns, attacks, guards, and chat sync automatically.</p>
 <button class="p" onclick="host()">Host a room</button>
 <p id="code" style="font-size:22px;letter-spacing:3px;margin:8px 0"></p>
 <input id="jc" placeholder="Friend's room code" style="font-family:system-ui">
-<div style="margin-top:8px;display:flex;gap:6px"><button onclick="join()">Join</button><button onclick="byId('mNet').close()">Close</button></div></dialog>
+<div style="margin-top:8px;display:flex;gap:6px"><button onclick="join()">Join</button><button onclick="byId('mNet').close()">Close</button></div>
+<hr style="border:0;border-top:1px solid var(--bd);margin:12px 0">
+<div style="font-size:12px;font-weight:700;margin-bottom:6px">Who goes first?</div>
+<div id="netOrderStatus" style="color:var(--mu);font-size:11px;margin-bottom:6px">Not chosen yet (can be chosen before or after connecting).</div>
+<div class="row">
+  <button id="ordMe" onclick="setOnlineOrder('me')">I go 1st</button>
+  <button id="ordOpp" onclick="setOnlineOrder('opp')">Opponent goes 1st</button>
+  <button id="ordRnd" onclick="setOnlineOrder('random')">Coin flip (Random)</button>
+</div>
+</dialog>
 
 <dialog id="mView"><h3 id="vt"></h3><input id="vf" placeholder="Search name or text" oninput="openView(VZ)" style="margin-bottom:6px;display:none"><div class="vw" id="vw"></div><div style="margin-top:8px"><button onclick="byId('mView').close()">Close</button></div></dialog>
 
 <input type="file" id="pf" accept="image/*" style="display:none" onchange="setPic(this)">
 <dialog id="mInfo"><h3 id="it"></h3><img id="iim" style="max-width:100%;max-height:75vh;border-radius:8px;display:none;margin-bottom:6px"><div id="ii" style="color:var(--mu);margin-bottom:6px"></div><div id="ib" style="white-space:pre-wrap;line-height:1.5"></div><div style="margin-top:10px"><button onclick="byId('mInfo').close()">Close</button></div></dialog>
+
 <dialog id="mTok"><h3>Add token / marker</h3>
 <input id="tn" placeholder="Name (e.g. Force marker, Token)"><input id="ti" placeholder="Info (optional)" style="margin-top:6px"><textarea id="te" placeholder="Effect text (optional)" style="height:70px;margin-top:6px"></textarea>
 <select id="tz" style="width:100%;margin-top:6px;padding:8px"><option value="Gift">Gift markers</option><option value="RG1">Rear 1</option><option value="RG2">Rear 2</option><option value="RG3">Rear 3</option><option value="RG4">Rear 4</option><option value="RG5">Rear 5</option><option value="Hand">Hand</option><option value="Order">Order</option><option value="G">G zone</option></select>
 <div style="margin-top:8px;display:flex;gap:6px"><button class="p" onclick="addTok()">Add</button><button onclick="byId('mTok').close()">Close</button></div></dialog>
+
 <dialog id="mLook"><h3 id="lt">Look at top of deck</h3>
 <div style="display:flex;gap:5px;flex-wrap:wrap"><button class="p" onclick="lookN(1)">Top 1</button><button class="p" onclick="lookN(3)">Top 3</button><button class="p" onclick="lookN(5)">Top 5</button><button class="p" onclick="lookN(7)">Top 7</button><button onclick="lookN(+prompt('How many?','2')||0)">Other</button></div>
 <p style="color:var(--mu);font-size:11px;margin:6px 0">Only you see these. Pick where each card goes. Cards you leave stay on top in the same order.</p>
 <div class="vw" id="lw" style="display:block"></div>
 <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><button onclick="shuf();say('Shuffled deck');lookUI()">Shuffle deck</button><button onclick="lookShow()">Show opponent</button><button onclick="byId('mLook').close()">Done</button></div></dialog>
-<dialog id="mGuard"><div id="gh"></div><div style="color:var(--mu);margin:8px 0 2px">Guarding with (tap to take back):</div><div class="big" id="gg" style="display:flex;gap:8px;flex-wrap:wrap;min-height:30px"></div><div style="color:var(--mu);margin:8px 0 2px">Your hand (tap to guard):</div><div class="big" id="gx" style="display:flex;gap:8px;flex-wrap:wrap;max-height:34vh;overflow:auto"></div><div style="margin-top:10px;display:flex;gap:8px"><button class="p" style="flex:1;font-size:16px;padding:12px" onclick="botRes()">Resolve</button><button onclick="byId('mGuard').close()">Hide</button></div></dialog>
+
+<dialog id="mGuard">
+  <div id="gh"></div>
+  <div style="color:var(--mu);margin:8px 0 2px">Guarding with (tap to take back):</div>
+  <div class="big" id="gg" style="display:flex;gap:8px;flex-wrap:wrap;min-height:30px"></div>
+  <div id="giWrap" style="display:none">
+    <div style="color:var(--mu);margin:8px 0 2px">Front-row Intercept (tap to guard):</div>
+    <div class="big" id="gi" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+  </div>
+  <div style="color:var(--mu);margin:8px 0 2px">Your hand (tap to guard):</div>
+  <div class="big" id="gx" style="display:flex;gap:8px;flex-wrap:wrap;max-height:32vh;overflow:auto"></div>
+  <div style="margin-top:10px;display:flex;gap:8px">
+    <button class="p" style="flex:1;font-size:16px;padding:12px" onclick="resolveGuardBtn()">Done guarding</button>
+    <button onclick="byId('mGuard').close()">Hide</button>
+  </div>
+</dialog>
+
 <dialog id="mTrig"><h3 id="tt"></h3><div id="tb"></div></dialog>
+
 <dialog id="mBot"><h3>Play vs bot</h3>
-<p style="color:var(--mu);font-size:11px;margin:0 0 6px">The bot plays a simple turn: stand, draw, ride, call, attack. Leave empty for a built-in deck, or paste a bot decklist. Cards need notes like <code>| G3 13000 S10000</code> (grade, power, shield) so the bot can use them.</p>
+<p style="color:var(--mu);font-size:11px;margin:0 0 6px">The bot plays Stand, Draw (skipped on Turn 1), Ride, Call, and Attack (skipped on Turn 1). Leave deck empty for a built-in deck, or paste a bot decklist with notes like <code>| G3 13000 S10000</code>.</p>
+<div style="font-size:12px;font-weight:700;margin:6px 0 4px">Who goes first?</div>
+<div class="row" style="margin-bottom:8px">
+  <button id="botOrdMe" class="p" onclick="botFirstPref='me';updBotOrderUI()">I go 1st</button>
+  <button id="botOrdBot" onclick="botFirstPref='bot';updBotOrderUI()">Bot goes 1st</button>
+  <button id="botOrdRnd" onclick="botFirstPref='random';updBotOrderUI()">Coin flip</button>
+</div>
 <textarea id="bd" style="height:120px" placeholder="Empty = built-in practice deck"></textarea>
 <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><button class="p" onclick="botStart()">Start bot match</button><button onclick="byId('bd').value=byId('dl').value">Copy my deck</button><button onclick="byId('mBot').close()">Close</button></div></dialog>
+
 <dialog id="mBat"><div id="at" style="font-size:15px;line-height:1.45"></div><div class="big" id="bc" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"></div><div id="ab" style="display:flex;gap:8px;flex-wrap:wrap"></div></dialog>
+
 <script>
 const byId=i=>document.getElementById(i);
 const FIELD=['RG1','VG','RG2','RG3','RG4','RG5'];
 const MISC=['Deck','Hand','Ride','G','Drop','Damage','Soul','Order','Trig','Guard','Bind','Gift','Reveal','Crest'];
 const LBL={RG1:'Rear',RG2:'Rear',RG3:'Rear',RG4:'Rear',RG5:'Rear',VG:'Vanguard',Trig:'Trigger',Guard:'Guardian',Ride:'Ride deck',G:'G zone',Drop:'Drop',Damage:'Damage',Soul:'Soul',Order:'Order',Bind:'Bind',Deck:'Deck',Hand:'Hand',Gift:'Gift markers',Reveal:'Reveal',Crest:'Crest'};
 const LBLJ={RG1:'リアガード',RG2:'リアガード',RG3:'リアガード',RG4:'リアガード',RG5:'リアガード',VG:'ヴァンガード',Trig:'トリガー',Guard:'ガーディアン',Ride:'ライドデッキ',G:'Gゾーン',Drop:'ドロップ',Damage:'ダメージ',Soul:'ソウル',Order:'オーダー',Bind:'バインド',Deck:'デッキ',Hand:'手札',Gift:'ギフトマーカー',Reveal:'公開',Crest:'クレスト'};
-let JP=false;const lb=z=>(JP?LBLJ:LBL)[z];
+let JP=false;
+const lb=z=>(JP?LBLJ:LBL)[z];
 const logs=[];
 const PILE=['Deck','Drop','Soul','Bind','Ride'];
 let uid=0,S=blank(),OPP=null,sel=null,conn=null,peer=null;
+let ENERGY=0,OPPE=0,PR=false;
+const PH=['Stand','Draw','Ride','Main','Battle','End'];
+let pi=-1,turn=0,first=null,myTurn=true;
+let onlineFirstPref=null; // 'me' | 'opp' | 'random' | null
+
 function blank(){const s={};[...FIELD,...MISC].forEach(z=>s[z]=[]);return s}
 function ld(){try{return localStorage.getItem('vgdeck')||''}catch(e){return ''}}
 function sv(t){try{localStorage.setItem('vgdeck',t)}catch(e){}}
-function parse(t){const out={Deck:[],Ride:[],G:[]};
-let cur='Deck';
-t.split('\n').forEach(raw=>{let l=raw.normalize('NFKC').trim().replace(/\t+/g,' ');if(!l||/^(qty|quantity)\b/i.test(l))return;let z=cur;
-let h=l.match(/^(?:[-#*=\s]*)(ride\s*deck|ライドデッキ|g\s*zone|gゾーン|gユニット|g\s*units?|extra\s*deck|main\s*deck|メインデッキ|deck|デッキ)(?![a-z])[^\d]*(?:\(?\d+\)?)?\s*:?\s*$/i);
-if(h){const k=h[1].toLowerCase();cur=(k.startsWith('ride')||k.startsWith('ライド'))?'Ride':(k[0]=='g'||k[0]=='e')?'G':'Deck';return}
-let m=l.match(/^([GR]):\s*(.*)$/i);if(m){z=m[1].toUpperCase()=='G'?'G':'Ride';l=m[2]}
-let note='',fx='';let im='';const ps=l.split('|').map(x=>x.trim()).filter((x,i)=>{if(i&&/^img:/i.test(x)){im=x.slice(4).trim();return false}return true});l=ps[0];note=ps[1]||'';fx=ps.slice(2).join(' | ');
-const sc=l.match(/\s*[\(\[]([^)\]]*)[\)\]]\s*$/);if(sc){if(!note)note=sc[1];l=l.slice(0,sc.index).trim()}
-let n=1,name=l;
-if(m=l.match(/^(.+?)\s*(\d+)\s*枚$/)){name=m[1];n=+m[2]}
-else if(m=l.match(/^(\d+)\s*[x×]?\s*(.+)$/i)){n=+m[1];name=m[2]}
-else if(m=l.match(/^(.+?)\s*[x×]\s*(\d+)$/i)){name=m[1];n=+m[2]}
-else if(m=l.match(/^(.+?)\s*[,;]\s*(\d+)$/)){name=m[1];n=+m[2]}
-name=name.replace(/^["']|["']$/g,'').trim();if(!name)return;
-for(let i=0;i<n;i++)out[z].push({id:++uid,n:name,g:note,e:fx,img:im,...meta(note)})});return out}
+const meta=n=>({
+  gr:+((n.match(/G(\d)/i)||[])[1]||0),
+  pw:+((n.match(/(?<![sS\d])(\d{4,5})/)||[])[1]||0),
+  sh:+((n.match(/[sS](\d{4,5})/)||[])[1]||0),
+  tr:((n.match(/\b(critical|draw|heal|front|over)\b/i)||[])[1]||'').toLowerCase(),
+  dv:/twin/i.test(n)?2:/triple/i.test(n)?3:1
+});
+const vgP=c=>c?(c.pw||0)+(c.p||0):0;
+
+function parse(t){
+  const out={Deck:[],Ride:[],G:[]};
+  let cur='Deck';
+  t.split('\n').forEach(raw=>{
+    let l=raw.normalize('NFKC').trim().replace(/\t+/g,' ');
+    if(!l||/^(qty|quantity)\b/i.test(l))return;
+    let z=cur;
+    let h=l.match(/^(?:[-#*=\s]*)(ride\s*deck|ライドデッキ|g\s*zone|gゾーン|gユニット|g\s*units?|extra\s*deck|main\s*deck|メインデッキ|deck|デッキ)(?![a-z])[^\d]*(?:\(?\d+\)?)?\s*:?\s*$/i);
+    if(h){const k=h[1].toLowerCase();cur=(k.startsWith('ride')||k.startsWith('ライド'))?'Ride':(k[0]=='g'||k[0]=='e')?'G':'Deck';return}
+    let m=l.match(/^([GR]):\s*(.*)$/i);
+    if(m){z=m[1].toUpperCase()=='G'?'G':'Ride';l=m[2]}
+    let note='',fx='',im='';
+    const ps=l.split('|').map(x=>x.trim()).filter((x,i)=>{if(i&&/^img:/i.test(x)){im=x.slice(4).trim();return false}return true});
+    l=ps[0];note=ps[1]||'';fx=ps.slice(2).join(' | ');
+    const sc=l.match(/\s*[\(\[]([^)\]]*)[\)\]]\s*$/);
+    if(sc){if(!note)note=sc[1];l=l.slice(0,sc.index).trim()}
+    let n=1,name=l;
+    if(m=l.match(/^(.+?)\s*(\d+)\s*枚$/)){name=m[1];n=+m[2]}
+    else if(m=l.match(/^(\d+)\s*[x×]?\s*(.+)$/i)){n=+m[1];name=m[2]}
+    else if(m=l.match(/^(.+?)\s*[x×]\s*(\d+)$/i)){name=m[1];n=+m[2]}
+    else if(m=l.match(/^(.+?)\s*[,;]\s*(\d+)$/)){name=m[1];n=+m[2]}
+    name=name.replace(/^["']|["']$/g,'').trim();
+    if(!name)return;
+    for(let i=0;i<n;i++)out[z].push({id:++uid,n:name,g:note,e:fx,img:im,...meta(note)})
+  });
+  return out;
+}
+
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}}
-function startGame(){const t=byId('dl').value||ld();if(!t.trim()){byId('mDeck').showModal();return}
-const d=parse(t);S=blank();S.Deck=d.Deck;S.Ride=d.Ride;S.G=d.G;shuffle(S.Deck);
-for(let i=0;i<5&&S.Deck.length;i++)S.Hand.push(S.Deck.pop());const sv0=S.Ride.filter(c=>!/crest/i.test(c.g||'')).sort((a,b)=>(a.gr||0)-(b.gr||0))[0];if(sv0){S.VG.push(S.Ride.splice(S.Ride.indexOf(sv0),1)[0])}
-S.Ride.filter(c=>/crest/i.test(c.g||'')).forEach(c=>{S.Ride.splice(S.Ride.indexOf(c),1);S.Crest.push(c)});ENERGY=0;
-pi=-1;turn=0;first=null;phUI();sel=null;status('Game started. Starting Vanguard placed, 5 cards drawn. Mulligan by moving cards to Deck, then Shuffle. Then tap Start turn.');sync()}
+
+/* Clear all end-of-turn temporary trigger / persona ride buffs */
+function clearTurnBuffs(){
+  PR=false;
+  FIELD.forEach(z=>S[z].forEach(c=>{c.p=0;c.cr=0;c.dr=0}));
+  Object.values(S).forEach(a=>a.forEach(c=>c.nw=false));
+}
+
+function startGame(){
+  const t=byId('dl').value||ld();
+  if(!t.trim()){byId('mDeck').showModal();return}
+  const d=parse(t);
+  S=blank();S.Deck=d.Deck;S.Ride=d.Ride;S.G=d.G;shuffle(S.Deck);
+  for(let i=0;i<5&&S.Deck.length;i++)S.Hand.push(S.Deck.pop());
+  const sv0=S.Ride.filter(c=>!/crest/i.test(c.g||'')).sort((a,b)=>(a.gr||0)-(b.gr||0))[0];
+  if(sv0)S.VG.push(S.Ride.splice(S.Ride.indexOf(sv0),1)[0]);
+  S.Ride.filter(c=>/crest/i.test(c.g||'')).forEach(c=>{S.Ride.splice(S.Ride.indexOf(c),1);S.Crest.push(c)});
+  ENERGY=0;PR=false;pi=-1;turn=0;sel=null;
+  if(conn&&conn.open&&first!==null){
+    myTurn=first;
+    status('New game started. '+(first?'You go 1st! Mulligan, then tap Start turn.':'You go 2nd! Mulligan, then wait for opponent\'s Turn 1.'));
+  }else{
+    first=null;myTurn=true;
+    status('Game started. Starting Vanguard placed, 5 cards drawn. Mulligan by moving cards to Deck, then Shuffle. Then tap Start turn.');
+  }
+  phUI();sync();
+}
+
 function saveDeck(){sv(byId('dl').value);byId('mDeck').close();startGame()}
 function status(t){byId('st').textContent=t}
-function mv(from,i,to,atBottom){const c=S[from].splice(i,1)[0];if(!c)return;c.r=false;c.p=0;c.fd=false;
-if(atBottom)S[to].unshift(c);else S[to].push(c);sel=null;sync()}
-function draw(){if(S.Deck.length){S.Hand.push(S.Deck.pop());sync()}}
+
+/* Chat & Log Feed */
+let chatOpen=true,unreadChat=0;
+function toggleChat(forceOpen){
+  chatOpen=forceOpen===true?true:!chatOpen;
+  byId('chatBody').style.display=chatOpen?'block':'none';
+  byId('chatToggleTxt').textContent=chatOpen?'Hide':'Show';
+  if(chatOpen){unreadChat=0;byId('chatBadge').style.display='none';const m=byId('chatMsgs');m.scrollTop=m.scrollHeight}
+  layout();
+}
+function addFeed(who,text){
+  const w=byId('chatMsgs');if(!w)return;
+  const d=document.createElement('div');
+  d.className='cm '+who;
+  if(who==='me'){const b=document.createElement('b');b.textContent='You: ';d.append(b,document.createTextNode(text))}
+  else if(who==='opp'){const b=document.createElement('b');b.textContent='Opp: ';d.append(b,document.createTextNode(text))}
+  else{d.textContent=text}
+  w.append(d);
+  while(w.children.length>80)w.removeChild(w.firstChild);
+  w.scrollTop=w.scrollHeight;
+  if(!chatOpen&&who==='opp'){unreadChat++;const bg=byId('chatBadge');bg.textContent=unreadChat;bg.style.display='inline-block'}
+}
+function sendChat(){
+  const inp=byId('chatIn'),t=inp.value.trim();
+  if(!t)return;
+  inp.value='';
+  logs.push('Me: '+t);
+  status('You: '+t);
+  addFeed('me',t);
+  if(conn&&conn.open)conn.send({m:t,chat:true});
+}
+function say(t){
+  logs.push('Me: '+t);
+  status(t);
+  addFeed('sys',t);
+  if(conn&&conn.open)conn.send({m:t});
+}
+function openLog(){
+  byId('vf').style.display='none';
+  byId('vt').textContent='Match Log';
+  const w=byId('vw');w.innerHTML='';w.style.display='block';
+  logs.slice(-80).forEach(l=>{const d=document.createElement('div');d.textContent=l;d.style.padding='3px 0';d.style.borderBottom='1px solid #22293d';w.append(d)});
+  byId('mView').showModal();
+  byId('mView').onclose=()=>{w.style.display=''};
+}
+
+/* Card Movement & Actions */
+function mv(from,i,to,atBottom){
+  const c=S[from].splice(i,1)[0];if(!c)return;
+  c.r=false;c.p=0;c.cr=0;c.dr=0;c.fd=false;
+  if(/^RG\d$/.test(to)&&from!=to&&S[to].length){
+    const k=S[to].splice(0);
+    k.forEach(o=>{o.r=false;o.p=0;o.cr=0;o.dr=0;S.Drop.push(o)});
+    say('Replaced '+k.map(o=>o.n).join(', ')+' (sent to Drop)');
+  }
+  if(PR&&(to=='RG1'||to=='RG2'))c.p=10000;
+  if(atBottom)S[to].unshift(c);else S[to].push(c);
+  sel=null;sync();
+}
+function draw(){if(S.Deck.length){const c=S.Deck.pop();c.nw=true;S.Hand.push(c);sync()}}
 function standAll(){FIELD.forEach(z=>S[z].forEach(c=>c.r=false));sync()}
 function standDraw(){standAll();draw()}
 function drive(){if(S.Deck.length){S.Trig.push(S.Deck.pop());sync()}}
 function dmg(){if(S.Deck.length){S.Damage.push(S.Deck.pop());sync();if(S.Damage.length>=6)status('6 damage: that is a loss in standard rules.')}}
 function shuf(){shuffle(S.Deck);sync()}
-function pick(z,i){const same=sel&&sel.z==z&&sel.i==i;sel=same?null:{z,i};byId('mView').close();render()}
-function zoneTap(z){if(sel){const f=sel.z;if(f==z){sel=null;render();return}mv(f,sel.i,z)}else if(PILE.includes(z)||z=='G'||z=='Order'){openView(z)}}
+function sortHand(){S.Hand.sort((a,b)=>(a.gr||0)-(b.gr||0)||a.n.localeCompare(b.n));sync()}
+function front(v){['RG1','RG2','VG'].forEach(z=>S[z].forEach(c=>c.p=(c.p||0)+v))}
+
+function pick(z,i){
+  const same=sel&&sel.z==z&&sel.i==i;
+  byId('mView').close();
+  const c=S[z][i];
+  if(same){if(c)showInfo(c);return}
+  sel={z,i};
+  if(c)c.nw=false;
+  render();
+}
+function zoneTap(z){
+  if(sel){const f=sel.z;if(f==z){sel=null;render();return}mv(f,sel.i,z)}
+  else if(PILE.includes(z)||z=='G'||z=='Order')openView(z);
+}
 let VZ='Deck';
-function openView(z){VZ=z;const d=byId('mView'),f=byId('vf');if(!d.open)f.value='';f.style.display='block';const q=f.value.toLowerCase();
-byId('vt').textContent=lb(z)+' ('+S[z].length+')';const w=byId('vw');w.innerHTML='';
-[...S[z]].map((c,i)=>[c,i]).reverse().filter(([c])=>!q||(c.n+' '+(c.g||'')+' '+(c.e||'')).toLowerCase().includes(q)).forEach(([c,i])=>w.append(cardEl(c,z,i,true)));if(!d.open)d.showModal()}
-function cardEl(c,z,i,mine,pub){const d=document.createElement('div');
-const hide=c.fd&&!mine;d.className='c'+(c.fd?' fd':'')+(c.r?' r':'')+(sel&&sel.z==z&&sel.i==i&&mine?' sel':'');
-d.textContent=hide?'?':c.n+(c.g&&!c.fd?'\n':'');
-if(!hide&&c.g){const s=document.createElement('div');s.style.opacity='.6';s.textContent=c.g;d.append(s)}
-if(mine&&c.nw)d.classList.add('nw');const bt=mine&&c.nw?'NEW':(c.cr||c.dr)?('C'+(1+(c.cr||0))+(c.dr?' D'+(c.dr>0?'+':'')+c.dr:'')):'';
-if(bt&&!hide){const nb=document.createElement('i');nb.textContent=bt;nb.style.cssText='position:absolute;left:1px;top:1px;background:'+(c.nw?'#35d07f':'#ffb347')+';color:#000;font-size:7px;padding:0 2px;border-radius:3px;font-style:normal;z-index:1';d.append(nb)}
-const pic=hide?null:(c.img||PIC[c.n]);if(pic){d.classList.add('im');d.style.background='url("'+pic+'") center/cover';d.title=c.n}
-if(c.p){const b=document.createElement('b');b.textContent=(c.p>0?'+':'')+c.p/1000+'k';d.append(b)}
-if(mine)d.onclick=e=>{e.stopPropagation();pick(z,i)};else if(!hide)d.onclick=e=>{e.stopPropagation();showInfo(c)};return d}
-function zoneEl(st,z,mine){const zn=document.createElement('div');zn.className='zone z-'+z;
-const cs=st[z]||[];const l=document.createElement('div');l.className='l';l.innerHTML='<span>'+lb(z)+'</span><span>'+cs.length+'</span>';zn.append(l);
-const w=document.createElement('div');w.className='cs';
-if(z=='Deck'||z=='Ride'&&!mine){const b=document.createElement('div');b.className='c fd';b.textContent=cs.length?'':'';if(cs.length)w.append(b)}
-else if(PILE.includes(z)&&cs.length){const i=cs.length-1;w.append(cardEl(cs[i],z,i,mine))}
-else cs.forEach((c,i)=>w.append(cardEl(c,z,i,mine)));
-zn.append(w);if(mine){zn.onclick=()=>zoneTap(z);if(sel)zn.classList.add('hot')}else if(z!='Deck'&&z!='Hand'&&cs.length)zn.onclick=()=>openOpp(z);return zn}
-function side(st,mine,title){const s=document.createElement('div');s.className='side'+(mine?'':' opp');
-s.innerHTML='<h3>'+title+'</h3>';const f=document.createElement('div');f.className='field';
-FIELD.forEach(z=>f.append(zoneEl(st,z,mine)));s.append(f);
-const m=document.createElement('div');m.className='misc';
-MISC.filter(z=>z!='Hand').forEach(z=>m.append(zoneEl(st,z,mine)));s.append(m);
-if(mine){s.append(resEl());const h=document.createElement('div');h.className='hand';h.onclick=()=>{if(sel)zoneTap('Hand')};
-S.Hand.forEach((c,i)=>h.append(cardEl(c,'Hand',i,true)));if(!S.Hand.length)h.textContent='Hand is empty';s.append(h)}
-else{const n=st.Hand?st.Hand.length:0;const q=document.createElement('div');q.style.color='var(--mu)';q.textContent='Hand: '+n+'  Deck: '+(st.Deck?st.Deck.length:0)+'  Energy: '+OPPE+'  Damage: '+(st.Damage?st.Damage.length:0);s.append(q)}return s}
-function render(){const o=byId('opp'),m=byId('me');o.innerHTML='';m.innerHTML='';
-if(OPP)o.append(side(OPP,false,'Opponent'));m.append(side(S,true,'You'));
-const a=byId('act');a.innerHTML='';
-if(sel&&S[sel.z]&&S[sel.z][sel.i]){a.classList.add('on');const c=S[sel.z][sel.i];
-const B=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;a.append(b)};
-B(c.r?'Stand':'Rest',()=>{c.r=!c.r;sync()});B('Flip',()=>{c.fd=!c.fd;sync()});
-B('+5k',()=>{c.p=(c.p||0)+5000;sync()});B('-5k',()=>{c.p=(c.p||0)-5000;sync()});B('Power +/-...',()=>{const t=prompt('Power to add. Use a minus to subtract. Examples: 3000, 12k, -5k, 20','5000');if(t===null)return;const m=t.trim().toLowerCase().match(/^([+-]?\d+(?:\.\d+)?)\s*k?$/);if(!m)return status('Could not read that number.');let v=parseFloat(m[1]);if(/k$/i.test(t.trim())||Math.abs(v)<=100)v*=1000;c.p=(c.p||0)+Math.round(v);sync()});B('Clear pwr',()=>{c.p=0;sync()});B('Crit +1',()=>{c.cr=(c.cr||0)+1;sync()});B('Drive +1',()=>{c.dr=(c.dr||0)+1;sync()});B('Crit -1',()=>{c.cr=Math.max(0,(c.cr||0)-1);sync()});B('Drive -1',()=>{c.dr=Math.max(-3,(c.dr||0)-1);sync()});
-const z=sel.z,i=sel.i;B('To hand',()=>mv(z,i,'Hand'));B('To drop',()=>mv(z,i,'Drop'));
-B('Deck top',()=>mv(z,i,'Deck'));B('Deck bottom',()=>mv(z,i,'Deck',true));B('To soul',()=>mv(z,i,'Soul'));
-if(BOT&&['VG','RG1','RG2'].includes(sel.z))B('Attack bot',()=>atkBot(sel.z,sel.i));B('Set picture',()=>{picFor=c.n;byId('pf').click()});B('Info',()=>showInfo(c));B('Edit note',()=>{const t=prompt('Note / counters',c.g||'');if(t!==null){c.g=t;sync()}});B('Cancel',()=>{sel=null;render()})}else a.classList.remove('on')}
-function pub(){const p={};for(const z in S){p[z]=(z=='Hand'||z=='Deck')?S[z].map(()=>({n:'?',fd:true})):S[z].map(c=>c.fd?{n:'?',fd:true,r:c.r}:c)}return p}
+function openView(z){
+  VZ=z;const d=byId('mView'),f=byId('vf');
+  if(!d.open)f.value='';
+  f.style.display='block';
+  const q=f.value.toLowerCase();
+  byId('vt').textContent=lb(z)+' ('+S[z].length+')';
+  const w=byId('vw');w.innerHTML='';
+  [...S[z]].map((c,i)=>[c,i]).reverse()
+    .filter(([c])=>!q||(c.n+' '+(c.g||'')+' '+(c.e||'')).toLowerCase().includes(q))
+    .forEach(([c,i])=>w.append(cardEl(c,z,i,true)));
+  if(!d.open)d.showModal();
+}
+
+function cardEl(c,z,i,mine){
+  const d=document.createElement('div');
+  const hide=c.fd&&!mine;
+  d.className='c'+(c.fd?' fd':'')+(c.r?' r':'')+(sel&&sel.z==z&&sel.i==i&&mine?' sel':'');
+  d.textContent=hide?'?':c.n+(c.g&&!c.fd?'\n':'');
+  if(!hide&&c.g){const s=document.createElement('div');s.style.opacity='.6';s.textContent=c.g;d.append(s)}
+  if(mine&&c.nw)d.classList.add('nw');
+  const bt=mine&&c.nw?'NEW':(c.cr||c.dr)?('C'+(1+(c.cr||0))+(c.dr?' D'+(c.dr>0?'+':'')+c.dr:'')):'';
+  if(bt&&!hide){
+    const nb=document.createElement('i');
+    nb.textContent=bt;
+    nb.style.cssText='position:absolute;left:1px;top:1px;background:'+(c.nw?'#35d07f':'#ffb347')+';color:#000;font-size:7px;padding:0 2px;border-radius:3px;font-style:normal;z-index:1';
+    d.append(nb);
+  }
+  const pic=hide?null:(c.img||PIC[c.n]);
+  if(pic){d.classList.add('im');d.style.background='url("'+pic+'") center/cover';d.title=c.n}
+  if(c.p){const b=document.createElement('b');b.textContent=(c.p>0?'+':'')+c.p/1000+'k';d.append(b)}
+  if(mine)d.onclick=e=>{e.stopPropagation();pick(z,i)};
+  else if(!hide)d.onclick=e=>{e.stopPropagation();showInfo(c)};
+  return d;
+}
+
+function zoneEl(st,z,mine){
+  const zn=document.createElement('div');zn.className='zone z-'+z;
+  const cs=st[z]||[];
+  const l=document.createElement('div');l.className='l';l.innerHTML='<span>'+lb(z)+'</span><span>'+cs.length+'</span>';
+  zn.append(l);
+  const w=document.createElement('div');w.className='cs';
+  if(z=='Deck'||(z=='Ride'&&!mine)){
+    if(cs.length){const b=document.createElement('div');b.className='c fd';w.append(b)}
+  }else if(PILE.includes(z)&&cs.length){
+    const i=cs.length-1;w.append(cardEl(cs[i],z,i,mine));
+  }else{
+    cs.forEach((c,i)=>w.append(cardEl(c,z,i,mine)));
+  }
+  zn.append(w);
+  if(mine){zn.onclick=()=>zoneTap(z);if(sel)zn.classList.add('hot')}
+  else if(z!='Deck'&&z!='Hand'&&cs.length)zn.onclick=()=>openOpp(z);
+  return zn;
+}
+
+function side(st,mine,title){
+  const s=document.createElement('div');s.className='side'+(mine?'':' opp');
+  const h=document.createElement('h3');
+  const sp1=document.createElement('span');sp1.textContent=title;
+  const sp2=document.createElement('span');
+  if(!mine)sp2.textContent='Hand: '+(st.Hand?st.Hand.length:0)+' · Deck: '+(st.Deck?st.Deck.length:0)+' · Energy: '+OPPE+' · Dmg: '+(st.Damage?st.Damage.length:0);
+  h.append(sp1,sp2);s.append(h);
+  const f=document.createElement('div');f.className='field';
+  FIELD.forEach(z=>f.append(zoneEl(st,z,mine)));s.append(f);
+  const m=document.createElement('div');m.className='misc';
+  MISC.filter(z=>z!='Hand').forEach(z=>m.append(zoneEl(st,z,mine)));s.append(m);
+  if(mine){
+    s.append(resEl());
+    const hd=document.createElement('div');hd.className='hand';hd.onclick=()=>{if(sel)zoneTap('Hand')};
+    S.Hand.forEach((c,i)=>hd.append(cardEl(c,'Hand',i,true)));
+    if(!S.Hand.length)hd.textContent='Hand is empty';
+    s.append(hd);
+  }
+  return s;
+}
+
+function resEl(){
+  const d=document.createElement('div');d.style.cssText='display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin:6px 0';
+  const l=document.createElement('div');l.style.cssText='color:var(--mu);width:100%';
+  l.textContent='Energy '+ENERGY+'/10  ·  Damage '+S.Damage.length+' ('+S.Damage.filter(c=>c.fd).length+' face down)';
+  d.append(l);
+  const B=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;d.append(b)};
+  B('Energy +1',()=>{ENERGY=Math.min(10,ENERGY+1);say('Energy charge: '+ENERGY);sync()});
+  B('Energy -1',()=>{ENERGY=Math.max(0,ENERGY-1);say('Energy blast: '+ENERGY);sync()});
+  B('Counter blast',()=>{const c=[...S.Damage].reverse().find(x=>!x.fd);if(!c)return status('No face-up damage to counter blast.');c.fd=true;say('Counter blast 1');sync()});
+  B('Counter charge',()=>{const c=[...S.Damage].reverse().find(x=>x.fd);if(!c)return status('No face-down damage to counter charge.');c.fd=false;say('Counter charge 1');sync()});
+  B('Soul blast',()=>{if(!S.Soul.length)return status('Soul is empty.');S.Drop.push(S.Soul.pop());say('Soul blast 1');sync()});
+  B('Soul charge',()=>{if(!S.Deck.length)return;S.Soul.push(S.Deck.pop());say('Soul charge 1');sync()});
+  return d;
+}
+
+function render(){
+  const o=byId('opp'),m=byId('me');o.innerHTML='';m.innerHTML='';
+  if(OPP)o.append(side(OPP,false,BOT?'Opponent (Bot)':'Opponent'));
+  m.append(side(S,true,'You'));
+  byId('gb').style.display=(PVP_DEF||cur)?'':'none';
+  const a=byId('act');a.innerHTML='';
+  if(sel&&S[sel.z]&&S[sel.z][sel.i]){
+    a.classList.add('on');
+    const c=S[sel.z][sel.i];
+    const B=(t,f,cls)=>{const b=document.createElement('button');b.textContent=t;if(cls)b.className=cls;b.onclick=f;a.append(b)};
+    if(BOT&&['VG','RG1','RG2'].includes(sel.z))B('Attack bot',()=>atkBot(sel.z,sel.i),'p');
+    else if(conn&&conn.open&&['VG','RG1','RG2'].includes(sel.z))B('Attack',()=>pvpStartAtk(sel.z,sel.i),'p');
+    B(c.r?'Stand':'Rest',()=>{c.r=!c.r;sync()});
+    B('Flip',()=>{c.fd=!c.fd;sync()});
+    B('+5k',()=>{c.p=(c.p||0)+5000;sync()});
+    B('-5k',()=>{c.p=(c.p||0)-5000;sync()});
+    B('Power +/-...',()=>{
+      const t=prompt('Power to add. Use a minus to subtract. Examples: 3000, 12k, -5k, 20','5000');
+      if(t===null)return;
+      const mt=t.trim().toLowerCase().match(/^([+-]?\d+(?:\.\d+)?)\s*k?$/);
+      if(!mt)return status('Could not read that number.');
+      let v=parseFloat(mt[1]);
+      if(/k$/i.test(t.trim())||Math.abs(v)<=100)v*=1000;
+      c.p=(c.p||0)+Math.round(v);sync();
+    });
+    B('Clear pwr',()=>{c.p=0;sync()});
+    B('Crit +1',()=>{c.cr=(c.cr||0)+1;sync()});
+    B('Drive +1',()=>{c.dr=(c.dr||0)+1;sync()});
+    B('Crit -1',()=>{c.cr=Math.max(0,(c.cr||0)-1);sync()});
+    B('Drive -1',()=>{c.dr=Math.max(-3,(c.dr||0)-1);sync()});
+    const z=sel.z,i=sel.i;
+    B('To hand',()=>mv(z,i,'Hand'));
+    B('To drop',()=>mv(z,i,'Drop'));
+    B('Deck top',()=>mv(z,i,'Deck'));
+    B('Deck bottom',()=>mv(z,i,'Deck',true));
+    B('To soul',()=>mv(z,i,'Soul'));
+    B('Set picture',()=>{picFor=c.n;byId('pf').click()});
+    B('Info',()=>showInfo(c));
+    B('Edit note',()=>{const t=prompt('Note / counters',c.g||'');if(t!==null){c.g=t;sync()}});
+    B('Cancel',()=>{sel=null;render()});
+  }else a.classList.remove('on');
+}
+
+/* Picture Storage & Peer-to-Peer Auto-Sync */
+let PIC={},picFor='';
+try{PIC=JSON.parse(localStorage.getItem('vgpic')||'{}')}catch(e){}
+function sendPics(map){
+  if(!conn||!conn.open)return;
+  const entries=Object.entries(map||PIC).filter(([,v])=>!!v);
+  for(let i=0;i<entries.length;i+=3){
+    const chunk=Object.fromEntries(entries.slice(i,i+3));
+    conn.send({type:'pics',pics:chunk});
+  }
+}
+function mergePics(incoming){
+  if(!incoming)return;
+  let added=0;
+  for(const [k,v] of Object.entries(incoming)){
+    if(v&&!PIC[k]){PIC[k]=v;added++}
+  }
+  if(added){
+    try{localStorage.setItem('vgpic',JSON.stringify(PIC))}catch(e){}
+    render();
+    status('Synced '+added+' shared card picture(s) from opponent.');
+  }
+}
+function setPic(inp){
+  const f=inp.files[0];if(!f||!picFor)return;
+  const targetName=picFor;
+  const r=new FileReader();
+  r.onload=()=>{
+    const im=new Image();
+    im.onload=()=>{
+      const k=Math.min(1,260/im.height);
+      const cv=document.createElement('canvas');
+      cv.width=im.width*k;cv.height=im.height*k;
+      cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+      const dataUrl=cv.toDataURL('image/jpeg',.7);
+      PIC[targetName]=dataUrl;
+      try{localStorage.setItem('vgpic',JSON.stringify(PIC))}catch(e){status('Picture kept for this session only (storage full).')}
+      sendPics({[targetName]:dataUrl});
+      inp.value='';render();
+    };
+    im.src=r.result;
+  };
+  r.readAsDataURL(f);
+}
+
+/* Network Sync (PeerJS) */
+function pub(){
+  const p={};
+  for(const z in S){
+    p[z]=(z=='Hand'||z=='Deck')
+      ?S[z].map(()=>({n:'?',fd:true}))
+      :S[z].map(c=>c.fd?{n:'?',fd:true,r:c.r}:{...c,img:c.img||PIC[c.n]||''});
+  }
+  return p;
+}
 function send(){if(conn&&conn.open)conn.send({s:pub(),e:ENERGY})}
 function sync(){render();send()}
-function setup(c){conn=c;c.on('open',()=>{status('Connected! Your board syncs live.');byId('mNet').close();send()});
-c.on('data',d=>{if(d.e!=null)OPPE=d.e;if(d.s){OPP=d.s;render()}if(d.m){logs.push('Opp: '+d.m);status('Opp: '+d.m)}});c.on('close',()=>{status('Opponent disconnected.');conn=null});
-c.on('error',e=>status('Connection error: '+e.type))}
-function mk(){if(peer)peer.destroy();const id='vgd'+Math.random().toString(36).slice(2,7);
-if(typeof Peer==='undefined'){status('PeerJS failed to load (offline?).');return null}return id}
-function host(){const id=mk();if(!id)return;peer=new Peer(id);
-peer.on('open',()=>{byId('code').textContent=id.slice(3).toUpperCase();status('Room open. Share the code.')});
-peer.on('connection',setup);peer.on('error',e=>status('Network error: '+e.type))}
-function join(){const code=byId('jc').value.trim().toLowerCase();if(!code)return;const id=mk();if(!id)return;peer=new Peer(id);
-peer.on('open',()=>{status('Connecting...');setup(peer.connect('vgd'+code,{reliable:true}))});peer.on('error',e=>status('Network error: '+e.type))}
-function showInfo(c){byId('it').textContent=c.fd?'(face down)':c.n;byId('ii').textContent=c.fd?'':(c.g||'');byId('ib').textContent=c.fd?'':(c.e||'No ability text was entered for this card.');const im=byId('iim'),pc=c.fd?null:(c.img||PIC[c.n]);im.style.display=pc?'block':'none';if(pc)im.src=pc;byId('mInfo').showModal()}
-function openOpp(z){if(!OPP||!OPP[z])return;byId('vf').style.display='none';byId('vt').textContent='Opponent: '+lb(z)+' ('+OPP[z].length+')';const w=byId('vw');w.innerHTML='';
-[...OPP[z]].reverse().forEach((c,i)=>w.append(cardEl(c,z,i,false)));byId('mView').showModal()}
-function say(t){logs.push('Me: '+t);status('Me: '+t);if(conn&&conn.open)conn.send({m:t})}
-function chat(){const t=prompt('Message to opponent');if(t)say(t)}
-function openLog(){byId('vf').style.display='none';byId('vt').textContent='Log';const w=byId('vw');w.innerHTML='';w.style.display='block';logs.slice(-60).forEach(l=>{const d=document.createElement('div');d.textContent=l;d.style.padding='2px 0';w.append(d)});byId('mView').showModal();byId('mView').onclose=()=>{w.style.display=''}}
-function look(){const n=parseInt(prompt('Reveal how many cards from the top of your deck?','5'));if(!n)return;const k=Math.min(n,S.Deck.length);for(let i=0;i<k;i++){const c=S.Deck.pop();c.fd=false;S.Reveal.push(c)}say('Revealed top '+k+' cards');sync()}
-function addTok(){const n=byId('tn').value.trim();if(!n)return;S[byId('tz').value].push({id:++uid,n:n,g:byId('ti').value.trim(),e:byId('te').value.trim()});byId('mTok').close();sync()}
-const meta=n=>({gr:+((n.match(/G(\d)/i)||[])[1]||0),pw:+((n.match(/(?<![sS\d])(\d{4,5})/)||[])[1]||0),sh:+((n.match(/[sS](\d{4,5})/)||[])[1]||0),tr:((n.match(/\b(critical|draw|heal|front|over)\b/i)||[])[1]||'').toLowerCase(),dv:/twin/i.test(n)?2:/triple/i.test(n)?3:1});
+
+function openNet(){updNetOrderUI();byId('mNet').showModal()}
+function updNetOrderUI(){
+  const st=byId('netOrderStatus');
+  if(!st)return;
+  if(first===true)st.textContent='Current setting: YOU go 1st (Opponent goes 2nd).';
+  else if(first===false)st.textContent='Current setting: OPPONENT goes 1st (You go 2nd).';
+  else if(onlineFirstPref==='me')st.textContent='Pre-selected: You go 1st once connected.';
+  else if(onlineFirstPref==='opp')st.textContent='Pre-selected: Opponent goes 1st once connected.';
+  else if(onlineFirstPref==='random')st.textContent='Pre-selected: Random coin flip once connected.';
+  else st.textContent='Not chosen yet (can be chosen before or after connecting).';
+}
+function setOnlineOrder(choice,fromRemote){
+  if(fromRemote){
+    first=!!choice;
+    myTurn=first;
+    turn=0;pi=-1;
+    updNetOrderUI();phUI();render();
+    const msg=first?'Turn order set: YOU go 1st! Tap Start turn when ready.':'Turn order set: OPPONENT goes 1st! Waiting for their Turn 1.';
+    addFeed('sys',msg);status(msg);
+    return;
+  }
+  onlineFirstPref=choice;
+  let iGoFirst;
+  if(choice==='me')iGoFirst=true;
+  else if(choice==='opp')iGoFirst=false;
+  else iGoFirst=Math.random()<0.5;
+  first=iGoFirst;
+  myTurn=iGoFirst;
+  turn=0;pi=-1;
+  updNetOrderUI();phUI();render();
+  const label=choice==='random'?'Coin flip result: ':'Turn order set: ';
+  const msg=label+(iGoFirst?'YOU go 1st (Opponent goes 2nd).':'OPPONENT goes 1st (You go 2nd).');
+  addFeed('sys',msg);status(msg);
+  if(conn&&conn.open)conn.send({type:'turn_order',youGoFirst:!iGoFirst});
+}
+
+function setup(c){
+  conn=c;BOT=null;
+  c.on('open',()=>{
+    status('Connected! Board, turns, chat, and card pictures sync live.');
+    addFeed('sys','Connected to opponent!');
+    byId('mNet').close();
+    send();
+    sendPics(PIC);
+    if(onlineFirstPref!==null&&first!==null){
+      conn.send({type:'turn_order',youGoFirst:!first});
+    }
+  });
+  c.on('data',d=>{
+    if(d.e!=null)OPPE=d.e;
+    if(d.s){OPP=d.s;render()}
+    if(d.type==='pics')mergePics(d.pics);
+    if(d.type==='turn_order')setOnlineOrder(d.youGoFirst,true);
+    if(d.type==='end_turn')onOppEndTurn(d.turn);
+    if(d.type==='pvp_atk')onPvpAtk(d.atk);
+    if(d.type==='pvp_atk_cancel')onPvpAtkCancel();
+    if(d.type==='pvp_guard')onPvpGuard(d);
+    if(d.type==='pvp_result')onPvpResult(d);
+    if(d.m){
+      logs.push('Opp: '+d.m);
+      status('Opp: '+d.m);
+      addFeed(d.chat?'opp':'sys',d.chat?d.m:('Opp: '+d.m));
+    }
+  });
+  c.on('close',()=>{status('Opponent disconnected.');addFeed('sys','Opponent disconnected.');conn=null});
+  c.on('error',e=>status('Connection error: '+e.type));
+}
+function mk(){
+  if(peer)peer.destroy();
+  const id='vgd'+Math.random().toString(36).slice(2,7);
+  if(typeof Peer==='undefined'){status('PeerJS failed to load (offline?).');return null}
+  return id;
+}
+function host(){
+  const id=mk();if(!id)return;
+  peer=new Peer(id);
+  peer.on('open',()=>{byId('code').textContent=id.slice(3).toUpperCase();status('Room open. Share the code.')});
+  peer.on('connection',setup);
+  peer.on('error',e=>status('Network error: '+e.type));
+}
+function join(){
+  const code=byId('jc').value.trim().toLowerCase();if(!code)return;
+  const id=mk();if(!id)return;
+  peer=new Peer(id);
+  peer.on('open',()=>{status('Connecting...');setup(peer.connect('vgd'+code,{reliable:true}))});
+  peer.on('error',e=>status('Network error: '+e.type));
+}
+
+function showInfo(c){
+  byId('it').textContent=c.fd?'(face down)':c.n;
+  byId('ii').textContent=c.fd?'':(c.g||'');
+  byId('ib').textContent=c.fd?'':(c.e||'No ability text was entered for this card.');
+  const im=byId('iim'),pc=c.fd?null:(c.img||PIC[c.n]);
+  im.style.display=pc?'block':'none';
+  if(pc)im.src=pc;
+  byId('mInfo').showModal();
+}
+function openOpp(z){
+  if(!OPP||!OPP[z])return;
+  byId('vf').style.display='none';
+  byId('vt').textContent='Opponent: '+lb(z)+' ('+OPP[z].length+')';
+  const w=byId('vw');w.innerHTML='';
+  [...OPP[z]].reverse().forEach((c,i)=>w.append(cardEl(c,z,i,false)));
+  byId('mView').showModal();
+}
+function addTok(){
+  const n=byId('tn').value.trim();if(!n)return;
+  S[byId('tz').value].push({id:++uid,n:n,g:byId('ti').value.trim(),e:byId('te').value.trim()});
+  byId('mTok').close();sync();
+}
+
+/* Turn & Phase Management */
+function layout(){
+  const d=byId('bar').offsetHeight,a=byId('act');
+  document.documentElement.style.setProperty('--dh',d+'px');
+  document.body.style.paddingBottom=(d+(a.classList.contains('on')?a.offsetHeight:0)+24)+'px';
+}
+setInterval(layout,300);
+
+function phUI(){
+  const f1=turn==1&&first;
+  const H=[
+    'Your cards stand.',
+    f1?'First player does not draw on turn 1.':'Draw one card.',
+    'Optional: tap Ride and discard any card (normally grade equal or higher). Persona ride is available at any time.',
+    'Call units: tap a hand card, then a rear-guard circle. Play Order cards and use abilities.',
+    f1?'First player cannot attack on turn 1. Move on.':'Attack: tap a front-row unit, then tap Attack (or Rest).',
+    'Turn over. Tap End turn.'
+  ];
+  const waitingOpp=(conn&&conn.open&&first===false&&turn===0)||(pi<0&&!myTurn&&turn>0);
+  byId('pn').textContent=pi<0?(waitingOpp?'Opponent\'s turn':'Not started'):'Turn '+turn+' · '+PH[pi]+' phase';
+  byId('turnBadge').textContent=first===true?'You: 1st':first===false?'You: 2nd':'';
+  byId('pt').textContent=pi<0?(waitingOpp?'Waiting for opponent to finish their turn (auto-starts when they end turn).':'Tap Start turn when ready.'):H[pi];
+  const pb=byId('pb');
+  pb.textContent=pi<0?'Start turn':pi==5?'End turn':'Next: '+PH[pi+1];
+  pb.disabled=waitingOpp&&pi<0;
+  byId('rb').style.display=pi==2?'':'none';
+}
+
+function nextPhase(){
+  if(pi==5){endTurn();return}
+  if(pi<0){
+    clearTurnBuffs();
+    if(BOT&&turn===0){
+      const go1st=botFirstPref==='me'?true:botFirstPref==='bot'?false:Math.random()<0.5;
+      first=go1st;
+      if(!go1st){
+        say('Coin/Choice: Bot goes 1st! Bot is taking Turn 1...');
+        botTurn(true);
+        return;
+      }
+    }
+    turn++;
+    if(first===null)first=confirm('Are you going first?\nOK = first, Cancel = second');
+    myTurn=true;
+    standAll();
+    if(!(turn==1&&first))draw();
+    pi=2;
+    say('Turn '+turn+': stood'+(turn==1&&first?' (no draw on T1)':' and drew')+'. Ride phase.');
+  }else pi++;
+  phUI();
+}
+
+function endTurn(){
+  if(!turn&&pi<0)return status('Tap Start turn first.');
+  clearTurnBuffs();
+  const endedTurn=turn||1;
+  pi=-1;myTurn=false;
+  say('Turn '+endedTurn+' ended.');
+  if(conn&&conn.open){
+    conn.send({type:'end_turn',turn:endedTurn});
+  }
+  try{if(BOT)botTurn(false)}catch(e){status('Bot error: '+e.message)}
+  phUI();sync();
+}
+
+function onOppEndTurn(oppTurn){
+  clearTurnBuffs();
+  turn=(oppTurn||turn)+1;
+  myTurn=true;
+  standAll();
+  const skipDraw=(turn===1&&first===true);
+  if(!skipDraw)draw();
+  pi=2;
+  phUI();sync();
+  const msg='Opponent ended Turn '+(oppTurn||'?')+'. Your Turn '+turn+': stood'+(skipDraw?' (no draw on T1)':' and drew')+'. Ride phase.';
+  status(msg);
+  addFeed('sys',msg);
+}
+
+/* Riding & Look Top */
+function rideNow(){
+  const v=S.VG[0],g=v?v.gr||0:-1;
+  const nx=S.Ride.filter(c=>(c.gr||0)>g&&!/crest/i.test(c.g||'')).sort((a,b)=>a.gr-b.gr)[0];
+  if(!nx)return status('No higher-grade card in your Ride deck.');
+  const w=byId('vw');w.innerHTML='';byId('vf').style.display='none';
+  byId('vt').textContent='Ride '+nx.n+': discard any card from hand';
+  if(!S.Hand.length)w.textContent='Your hand is empty.';
+  S.Hand.map((c,i)=>[c,i]).forEach(([c,i])=>{
+    const e=cardEl(c,'Hand',i,true);
+    e.onclick=()=>{
+      S.Drop.push(S.Hand.splice(i,1)[0]);
+      if(S.VG.length)S.Soul.push(S.VG.pop());
+      S.VG.push(S.Ride.splice(S.Ride.indexOf(nx),1)[0]);
+      byId('mView').close();say('Rode '+nx.n);sync();
+    };
+    w.append(e);
+  });
+  byId('mView').showModal();
+}
+
+function personaRide(){
+  const l=S.Ride.filter(c=>!/crest/i.test(c.g||''));
+  const w=byId('vw');w.innerHTML='';byId('vf').style.display='none';
+  byId('vt').textContent='Persona ride: choose a Ride deck card';
+  if(!l.length)w.textContent='No cards in your Ride deck.';
+  l.forEach(c=>{
+    const e=cardEl(c,'Ride',S.Ride.indexOf(c),true);
+    e.onclick=()=>{
+      if(S.VG.length)S.Soul.push(S.VG.pop());
+      S.VG.push(S.Ride.splice(S.Ride.indexOf(c),1)[0]);
+      front(10000);PR=true;
+      byId('mView').close();say('Persona ride: '+c.n+'. Front row +10000');sync();
+    };
+    w.append(e);
+  });
+  byId('mView').showModal();
+}
+
+let RFZ='Soul',RFP=false;
+function rideFrom(z){
+  if(z)RFZ=z;
+  const w=byId('vw');byId('vf').style.display='none';w.innerHTML='';
+  byId('vt').textContent='Ride over your Vanguard from '+lb(RFZ)+(RFP?' (persona ride)':'');
+  const bar=document.createElement('div');bar.style.cssText='width:100%;display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px';
+  ['Hand','Ride','Soul','Drop','Bind','Deck','G'].forEach(k=>{
+    const b=document.createElement('button');b.textContent=lb(k);if(k==RFZ)b.className='p';b.onclick=()=>rideFrom(k);bar.append(b);
+  });
+  const pb=document.createElement('button');pb.textContent='Persona: '+(RFP?'ON':'OFF');pb.onclick=()=>{RFP=!RFP;rideFrom()};bar.append(pb);
+  w.append(bar);
+  S[RFZ].map((c,i)=>[c,i]).reverse().forEach(([c,i])=>{
+    const e=cardEl(c,RFZ,i,true);
+    e.onclick=()=>{
+      const x=S[RFZ].splice(i,1)[0];x.fd=false;x.r=false;
+      if(S.VG.length)S.Soul.push(S.VG.pop());
+      S.VG.push(x);
+      if(RFP){front(10000);PR=true}
+      byId('mView').close();
+      say('Rode '+x.n+' from '+lb(RFZ)+(RFP?' (persona ride, front row +10000)':''));
+      sync();
+    };
+    w.append(e);
+  });
+  if(!S[RFZ].length)w.append(Object.assign(document.createElement('div'),{textContent:'That zone is empty.'}));
+  if(!byId('mView').open)byId('mView').showModal();
+}
+
+let LK=[];
+function lookN(n){n=Math.min(Math.max(n,0),S.Deck.length);if(!n)return;LK=S.Deck.slice(-n).reverse().map(c=>c.id);say('Looked at top '+n+' card(s) of deck');lookUI()}
+function lookUI(){
+  const w=byId('lw');w.innerHTML='';
+  byId('lt').textContent='Top of deck: '+LK.length+' to decide ('+S.Deck.length+' in deck)';
+  LK=LK.filter(id=>S.Deck.some(c=>c.id==id));
+  LK.forEach(id=>{
+    const i=S.Deck.findIndex(c=>c.id==id);const c=S.Deck[i];
+    const r=document.createElement('div');r.style.cssText='display:flex;gap:6px;align-items:center;border-bottom:1px solid var(--bd);padding:4px 0';
+    const e=cardEl(c,'Deck',i,false);e.onclick=()=>showInfo(c);r.append(e);
+    const x=document.createElement('div');x.style.cssText='display:flex;gap:4px;flex-wrap:wrap';
+    ['Hand','Drop','Soul','Order','Call','Bottom'].forEach(z=>{const b=document.createElement('button');b.textContent=z;b.onclick=()=>lookAct(id,z);x.append(b)});
+    r.append(x);w.append(r);
+  });
+}
+function lookAct(id,z){
+  const i=S.Deck.findIndex(c=>c.id==id);if(i<0)return;
+  let t=z;
+  if(z=='Call'){t=['RG1','RG2','RG3','RG4','RG5'].find(k=>!S[k].length);if(!t)return status('No empty rear-guard circle.')}
+  const c=S.Deck.splice(i,1)[0];c.r=false;c.p=0;c.fd=false;
+  if(PR&&(t=='RG1'||t=='RG2'))c.p=10000;
+  if(z=='Bottom')S.Deck.unshift(c);else S[t].push(c);
+  LK=LK.filter(x=>x!=id);lookUI();sync();
+}
+function lookShow(){const n=LK.map(id=>(S.Deck.find(c=>c.id==id)||{}).n).filter(Boolean);if(n.length)say('Revealed: '+n.join(', '))}
+
+/* Shared Trigger & Battle Modals */
+function trig(c,w){
+  const t=c.tr;if(!t)return{p:0,cr:0};
+  const D=w=='me'?S:BOT,O=w=='me'?BOT:S;
+  if(t=='draw'&&D&&D.Deck.length){const d=D.Deck.pop();if(w=='me')d.nw=true;D.Hand.push(d)}
+  if(t=='heal'&&D&&D.Damage.length&&(!O||D.Damage.length>=O.Damage.length))D.Drop.push(D.Damage.pop());
+  return{p:10000,cr:t=='critical'?1:0};
+}
+function askTrig(d,att,label){
+  return new Promise(res=>{
+    const m=byId('mTrig'),b=byId('tb');
+    const U=['VG','RG1','RG2','RG3','RG4','RG5'].filter(k=>S[k].length);
+    if(!U.length){res({pt:att,ct:att});return}
+    let pt=S[att]&&S[att].length?att:U[0],ct=pt;
+    const crit=d.tr=='critical';
+    m.oncancel=e=>e.preventDefault();
+    byId('tt').textContent=(label||'Drive check')+': '+d.n+' ['+d.tr+']';
+    const go=()=>{
+      b.innerHTML='';
+      const sec=(t,cur,set)=>{
+        const h=document.createElement('div');h.textContent=t;h.style.cssText='color:var(--mu);margin:8px 0 3px';b.append(h);
+        const r=document.createElement('div');r.style.cssText='display:flex;gap:4px;flex-wrap:wrap';
+        U.forEach(k=>{
+          const x=document.createElement('button');
+          x.textContent=(k=='VG'?'Vanguard':'Rear '+k.slice(2))+': '+S[k][0].n.slice(0,16);
+          if(k==cur)x.className='p';
+          x.onclick=()=>{set(k);go()};
+          r.append(x);
+        });
+        b.append(r);
+      };
+      sec('+10000 power goes to:',pt,k=>pt=k);
+      if(crit)sec('+1 critical goes to:',ct,k=>ct=k);
+      const r=document.createElement('div');r.style.cssText='display:flex;gap:6px;margin-top:10px;flex-wrap:wrap';
+      const a1=document.createElement('button');a1.textContent='Everything to '+(S[att]&&S[att][0]?S[att][0].n:'Vanguard');a1.onclick=()=>{pt=ct=(S[att]&&S[att].length?att:U[0]);go()};r.append(a1);
+      const ok=document.createElement('button');ok.className='p';ok.textContent='Confirm';ok.onclick=()=>{m.close();res({pt,ct})};r.append(ok);
+      b.append(r);
+    };
+    go();m.showModal();
+  });
+}
+function giveTrig(d,pt,ct,A){
+  const o=trig(d,'me');
+  const t=S[pt]&&S[pt][0];
+  if(t)t.p=(t.p||0)+o.p;
+  if(A&&pt==A.z)A.p+=o.p;
+  if(o.cr){
+    if(A&&ct==A.z)A.cr+=o.cr;
+    else if(S[ct]&&S[ct][0])S[ct][0].cr=(S[ct][0].cr||0)+o.cr;
+  }
+}
+
+function banner(t,bs,cards){
+  byId('at').textContent=t;
+  const b=byId('ab');b.innerHTML='';
+  bs.forEach(([l,f],k)=>{
+    const e=document.createElement('button');e.textContent=l;
+    e.style.cssText='font-size:15px;padding:11px 13px;flex:1';
+    if(k==bs.length-1)e.className='p';
+    e.onclick=f;b.append(e);
+  });
+  const c=byId('bc');c.innerHTML='';
+  (cards||[]).forEach((x,i)=>{
+    const w=document.createElement('div');
+    const e=cardEl(x,'Trig',i,false);e.onclick=()=>showInfo(x);w.append(e);
+    const q=document.createElement('div');q.className='cap';q.textContent=x.tr||'';w.append(q);
+    c.append(w);
+  });
+  const m=byId('mBat');m.oncancel=ev=>ev.preventDefault();
+  if(!m.open)m.showModal();
+}
+function hideB(){const m=byId('mBat');if(m.open)m.close()}
+
+/* Unified Guard Modal (works for both Bot & Online PvP) */
+function guardModal(){const m=byId('mGuard');renderGuard();if(!m.open)m.showModal()}
+function renderGuard(){
+  const active=PVP_DEF||cur;
+  if(!active)return;
+  const tz=PVP_DEF?PVP_DEF.tz:'VG';
+  const defUnit=S[tz]&&S[tz][0];
+  const defName=tz==='VG'?'Vanguard':('Rear '+tz.slice(2)+(defUnit?' ('+defUnit.n+')':''));
+  const vp=vgP(defUnit);
+  const sh=S.Guard.reduce((a,c)=>a+(c.sh||5000),0);
+  const tot=vp+sh;
+  const atkP=active.p;
+  const atkName=PVP_DEF?('Opponent '+PVP_DEF.name):('Bot '+cur.n);
+  const isVGAtk=PVP_DEF?PVP_DEF.isVG:(cur.z==='VG');
+  const hit=atkP>=tot;
+
+  const h=byId('gh');h.innerHTML='';
+  const L=(t,st)=>{const d=document.createElement('div');d.textContent=t;d.style.cssText=st;h.append(d)};
+  L(atkName+' attacks your '+defName+' with '+atkP,'font-size:19px;font-weight:700');
+  L('Your '+defName+' '+vp+' + guard '+sh+' = '+tot,'font-size:16px;margin-top:4px');
+  L(hit?'WILL HIT: you need '+(atkP-tot+1)+' more shield':'GUARDED: safe by '+(tot-atkP),
+    'font-size:17px;font-weight:700;margin-top:6px;padding:8px;border-radius:8px;background:'+(hit?'#7a1c1c':'#1c6b3a'));
+  if(isVGAtk)L('Its drive check can still add +10000 per trigger.','color:var(--mu);font-size:12px;margin-top:4px');
+
+  const mk=(box,arr,fn)=>{
+    box.innerHTML='';
+    arr.forEach((c,i)=>{
+      const w=document.createElement('div');
+      const e=cardEl(c,'Hand',i,false);
+      e.onclick=()=>fn(i);
+      w.append(e);
+      const q=document.createElement('div');q.className='cap';q.textContent='+'+((c.sh||5000)/1000)+'k';
+      w.append(q);box.append(w);
+    });
+    if(!arr.length)box.textContent='None';
+  };
+  mk(byId('gg'),S.Guard,i=>{
+    const c=S.Guard.splice(i,1)[0];
+    const back=c._from&&S[c._from]?c._from:'Hand';
+    delete c._from;
+    S[back].push(c);
+    sync();renderGuard();if(cur)guardBanner();
+  });
+
+  // Standing Grade 2 front-row Rear-guards available to Intercept
+  const inter=['RG1','RG2'].filter(z=>z!==tz&&S[z][0]&&!S[z][0].r&&((S[z][0].gr||0)===2||/intercept/i.test(S[z][0].e||'')));
+  const giWrap=byId('giWrap'),giBox=byId('gi');
+  if(inter.length){
+    giWrap.style.display='block';giBox.innerHTML='';
+    inter.forEach(z=>{
+      const c=S[z][0];
+      const w=document.createElement('div');
+      const e=cardEl(c,z,0,false);
+      e.onclick=()=>{
+        const u=S[z].splice(0,1)[0];
+        u._from=z;u.r=false;
+        S.Guard.push(u);
+        sync();renderGuard();if(cur)guardBanner();
+      };
+      w.append(e);
+      const q=document.createElement('div');q.className='cap';q.textContent='Intercept +'+( (c.sh||5000)/1000 )+'k';
+      w.append(q);giBox.append(w);
+    });
+  }else giWrap.style.display='none';
+
+  mk(byId('gx'),S.Hand,i=>{
+    const c=S.Hand.splice(i,1)[0];
+    c._from='Hand';
+    S.Guard.push(c);
+    sync();renderGuard();if(cur)guardBanner();
+  });
+}
+function resolveGuardBtn(){
+  if(PVP_DEF)pvpGuardDone();
+  else if(cur)botRes();
+}
+
+/* ================= ONLINE PVP COMBAT FLOW ================= */
+let PVP_ATK=null,PVP_DEF=null;
+
+function pvpStartAtk(z,i){
+  if(!conn||!conn.open)return status('Not connected to an opponent.');
+  if(!OPP)return status('Opponent board not loaded yet.');
+  if(turn===1&&first===true)return status('First player cannot attack on Turn 1.');
+  const c=S[z][i];
+  if(!c||c.r)return status('Unit is resting or missing.');
+
+  const targets=['VG','RG1','RG2'].filter(k=>OPP[k]&&OPP[k].length);
+  if(!targets.length)return status('Opponent has no units on field.');
+  if(targets.length===1){
+    launchPvpAtk(z,i,targets[0]);
+  }else{
+    const btns=targets.map(tz=>{
+      const u=OPP[tz][0];
+      const lbl=(tz==='VG'?'Vanguard':('Rear '+tz.slice(2)))+': '+u.n+' ('+vgP(u)+')';
+      return [lbl,()=>{hideB();launchPvpAtk(z,i,tz)}];
+    });
+    btns.push(['Cancel',hideB]);
+    banner('Choose attack target for '+c.n+' ('+vgP(c)+'):',btns);
+  }
+}
+
+function launchPvpAtk(z,i,tz){
+  const c=S[z][i];if(!c||c.r)return;
+  let p=vgP(c);
+  const bz={VG:'RG4',RG1:'RG3',RG2:'RG5'}[z];
+  const bo=S[bz]&&S[bz][0];
+  let boosted=false;
+  if(bo&&!bo.r){p+=vgP(bo);bo.r=true;boosted=true}
+  c.r=true;sel=null;
+  const crit=1+(c.cr||0);
+  const drives=(z==='VG'?(c.dv||1):0)+(c.dr||0);
+  const tUnit=OPP[tz]&&OPP[tz][0];
+  const tName=tz==='VG'?'Vanguard':('Rear '+(tUnit?tUnit.n:tz));
+  PVP_ATK={z,tz,p,crit,drives,name:c.n,boosterZ:boosted?bz:null,sh:0};
+  say('Attacks opponent\'s '+tName+' with '+c.n+' ('+p+' power, '+crit+' crit)'+(boosted?' [boosted]':'')+'.');
+  sync();
+  conn.send({type:'pvp_atk',atk:{z,tz,p,crit,drives,name:c.n,isVG:z==='VG'}});
+  banner('Attacking opponent\'s '+tName+' with '+c.n+' ('+p+' power). Waiting for opponent to guard...',[['Cancel attack',cancelPvpAtk]]);
+}
+
+function cancelPvpAtk(){
+  if(!PVP_ATK)return hideB();
+  const u=S[PVP_ATK.z]&&S[PVP_ATK.z][0];if(u)u.r=false;
+  if(PVP_ATK.boosterZ&&S[PVP_ATK.boosterZ]&&S[PVP_ATK.boosterZ][0])S[PVP_ATK.boosterZ][0].r=false;
+  PVP_ATK=null;
+  hideB();
+  say('Cancelled attack.');
+  sync();
+  if(conn&&conn.open)conn.send({type:'pvp_atk_cancel'});
+}
+
+function onPvpAtk(atk){
+  PVP_DEF={...atk};
+  const defUnit=S[atk.tz]&&S[atk.tz][0];
+  const defName=atk.tz==='VG'?'Vanguard':(defUnit?defUnit.n:atk.tz);
+  addFeed('sys','Opponent '+atk.name+' attacks your '+defName+' with '+atk.p+' power!');
+  status('Opponent attacks your '+defName+' with '+atk.p+'! Choose guards.');
+  render();
+  guardModal();
+}
+
+function onPvpAtkCancel(){
+  PVP_DEF=null;
+  if(byId('mGuard').open)byId('mGuard').close();
+  hideB();
+  addFeed('sys','Opponent cancelled their attack.');
+  render();
+}
+
+function pvpGuardDone(){
+  if(!PVP_DEF)return;
+  if(byId('mGuard').open)byId('mGuard').close();
+  const sh=S.Guard.reduce((a,c)=>a+(c.sh||5000),0);
+  const count=S.Guard.length;
+  S.Guard.splice(0).forEach(c=>{delete c._from;c.r=false;c.p=0;S.Drop.push(c)});
+  const tz=PVP_DEF.tz;
+  const defP=vgP(S[tz]&&S[tz][0]);
+  say('Guarded with '+count+' card(s) (+'+sh+' shield).');
+  sync();
+  if(conn&&conn.open)conn.send({type:'pvp_guard',sh,count});
+  banner('Guarded with +'+sh+' shield (total defense '+(defP+sh)+'). Waiting for opponent\'s Drive Check & result...',[]);
+}
+
+async function onPvpGuard(g){
+  if(!PVP_ATK)return;
+  const A=PVP_ATK;
+  A.sh=g.sh||0;
+  let msg='Opponent guarded with '+g.count+' card(s) (+'+A.sh+' shield). ';
+  if(A.drives>0&&S.Deck.length){
+    for(let k=0;k<A.drives&&S.Deck.length;k++){
+      const d=S.Deck.pop();d.nw=true;S.Trig.push(d);sync();
+      if(!d.tr){msg+='Drive '+(k+1)+': '+d.n+' [no trigger]. ';continue}
+      if(d.tr==='front'){
+        trig(d,'me');front(10000);
+        if(['RG1','RG2','VG'].includes(A.z))A.p+=10000;
+        msg+='Drive '+(k+1)+': '+d.n+' [Front +10000]. ';
+        sync();continue;
+      }
+      const r=await askTrig(d,A.z,'Drive check ('+(k+1)+'/'+A.drives+')');
+      giveTrig(d,r.pt,r.ct,A);
+      msg+='Drive '+(k+1)+': '+d.n+' ['+d.tr+']. ';
+      sync();
+    }
+    S.Trig.splice(0).forEach(x=>{x.nw=true;S.Hand.push(x)});
+    sync();
+  }
+  const defBase=OPP&&OPP[A.tz]&&OPP[A.tz][0]?vgP(OPP[A.tz][0]):0;
+  const totDef=defBase+A.sh;
+  const hit=A.p>=totDef;
+  msg+=hit?('HIT! '+A.p+' vs '+totDef+' ('+A.crit+' damage).'):('GUARDED! '+A.p+' vs '+totDef+'.');
+  say(msg);
+  if(conn&&conn.open)conn.send({type:'pvp_result',p:A.p,crit:A.crit,sh:A.sh,tz:A.tz,name:A.name});
+  PVP_ATK=null;
+  banner(msg,[['Done',hideB]]);
+}
+
+async function onPvpResult(res){
+  PVP_DEF=null;
+  if(byId('mGuard').open)byId('mGuard').close();
+  const tz=res.tz||'VG';
+  const defUnit=S[tz]&&S[tz][0];
+  const totDef=vgP(defUnit)+res.sh;
+  const hit=res.p>=totDef;
+  if(!hit){
+    const msg='GUARDED! '+res.name+' ('+res.p+') vs your '+totDef+'. Attack failed.';
+    addFeed('sys',msg);status(msg);render();
+    banner(msg,[['OK',hideB]]);
+    return;
+  }
+  if(tz!=='VG'){
+    if(defUnit){
+      const retired=S[tz].splice(0,1)[0];
+      retired.r=false;retired.p=0;retired.cr=0;retired.dr=0;
+      S.Drop.push(retired);
+    }
+    const msg='HIT! '+res.name+' ('+res.p+' vs '+totDef+') retired your Rear-guard!';
+    say(msg);sync();
+    banner(msg,[['OK',hideB]]);
+    return;
+  }
+  // Vanguard hit: perform Damage Checks
+  let dm=[],msg='HIT! '+res.name+' ('+res.p+' vs '+totDef+') deals '+res.crit+' damage! ';
+  for(let k=0;k<res.crit&&S.Deck.length;k++){
+    const d=S.Deck.pop();d.nw=true;S.Damage.push(d);dm.push(d);sync();
+    if(!d.tr){msg+='Damage '+(k+1)+': '+d.n+' [no trigger]. ';continue}
+    if(d.tr==='front'){
+      trig(d,'me');front(10000);
+      msg+='Damage '+(k+1)+': '+d.n+' [Front +10000 until end of opp turn]. ';
+      sync();continue;
+    }
+    const q=await askTrig(d,'VG','Damage check ('+(k+1)+'/'+res.crit+')');
+    giveTrig(d,q.pt,q.ct,null);
+    msg+='Damage '+(k+1)+': '+d.n+' ['+d.tr+' +10000 until end of opp turn]. ';
+    sync();
+  }
+  if(S.Damage.length>=6)msg+='You have 6 damage: Game over!';
+  say(msg);sync();
+  banner(msg,[['OK',hideB]],dm);
+}
+
+/* ================= BOT ENGINE ================= */
 const DEFBOT=`R: 1 Bot Starter | G0 5000
 R: 1 Bot Soldier | G1 7000
 R: 1 Bot Knight | G2 9000
@@ -215,233 +1161,264 @@ R: 1 Bot Dragon | G3 11000
 12 Bot Fighter | G2 9000 S5000
 10 Bot Champion | G3 11000
 6 Bot Shield | G1 5000 S10000`;
-let BOT=null,atkQ=[],cur=null;
-const vgP=c=>c?(c.pw||0)+(c.p||0):0;
-function botStart(){const d=parse(byId('bd').value.trim()||DEFBOT);const B=blank();B.Ride=d.Ride.sort((a,b)=>a.gr-b.gr);B.Deck=d.Deck;B.G=d.G;shuffle(B.Deck);
-if(B.Ride.length)B.VG.push(B.Ride.shift());for(let i=0;i<5&&B.Deck.length;i++)B.Hand.push(B.Deck.pop());
-BOT=B;OPP=B;conn=null;pi=-1;turn=0;first=null;phUI();byId('mBot').close();say('Bot match started. You go first: Stand+Draw, ride, call, attack. Tap Bot turn when done.');render()}
-function botTurn(){if(!BOT)return status('Start a bot match first (Bot button).');const B=BOT;
-FIELD.forEach(z=>B[z].forEach(c=>c.r=false));if(!B.Deck.length){say('Bot has no cards left. You win!');return}
-B.Hand.push(B.Deck.pop());const nx=B.Ride[0];let act='Bot draws';
-if(nx){const i=B.Hand.findIndex(c=>c.gr>=nx.gr);if(i>=0){B.Drop.push(B.Hand.splice(i,1)[0]);B.Soul.push(B.VG.pop());B.VG.push(B.Ride.shift());act+=', rides '+B.VG[0].n}}
-const g=B.VG[0]?B.VG[0].gr:0;B.Hand.sort((a,b)=>b.pw-a.pw);
-['RG1','RG2','RG3','RG4','RG5'].forEach(z=>{if(!B[z].length&&B.Hand.length>2){const i=B.Hand.findIndex(c=>c.gr<=g);if(i>=0){B[z].push(B.Hand.splice(i,1)[0]);act+=', calls '+B[z][0].n}}});
-atkQ=[];const bz={VG:'RG4',RG1:'RG3',RG2:'RG5'};
-['RG1','RG2','VG'].forEach(z=>{const c=B[z][0];if(!c)return;let p=c.pw||0;const bo=B[bz[z]][0];if(bo){p+=bo.pw||0;bo.r=true}atkQ.push({z,p,n:c.n})});
-say(act+'.');render();nextAtk()}
-function nextAtk(){const B=BOT;if(!atkQ.length){B.Trig.splice(0).forEach(c=>B.Drop.push(c));byId('atk').style.display='none';cur=null;say('Bot turn over. Tap Start turn.');pi=-1;phUI();render();return}
-cur=atkQ.shift();B[cur.z][0].r=true;render();byId('at').textContent='Bot '+cur.n+' attacks your Vanguard with '+cur.p+' power (your VG: '+vgP(S.VG[0])+'). Move guard cards from hand to your Guard zone, then tap Resolve.';byId('atk').style.display='block'}
-function botRes(){if(!cur)return;const sh=S.Guard.reduce((a,c)=>a+(c.sh||5000),0);const need=vgP(S.VG[0])+sh;let m;
-if(cur.p>=need){m='Hit! ('+cur.p+' vs '+need+')';if(cur.z=='VG'&&BOT.Deck.length)BOT.Trig.push(BOT.Deck.pop());dmg()}else m='Blocked ('+cur.p+' vs '+need+')';
-S.Guard.splice(0).forEach(c=>{c.r=false;c.p=0;S.Drop.push(c)});say(m);sync();nextAtk()}
-function atkBot(z,i){const B=BOT;const c=S[z][i];if(!c||c.r)return status('Unit is resting or missing.');let p=vgP(c);const bz={VG:'RG4',RG1:'RG3',RG2:'RG5'}[z];const bo=S[bz][0];
-if(bo&&!bo.r){p+=vgP(bo);bo.r=true}c.r=true;sel=null;const t=B.VG[0],bp=t?t.pw||0:0;let sh=0,n=0,m='You attack with '+p+' vs bot VG '+bp+'. ';
-if(p<bp){say(m+'Power too low.');sync();return}
-B.Hand.sort((a,b)=>(b.sh||5000)-(a.sh||5000));
-while(bp+sh<=p&&B.Hand.length&&n<3){const g=B.Hand.shift();sh+=g.sh||5000;B.Guard.push(g);n++}
-if(bp+sh>p){m+='Bot guards with '+n+' card(s).'}else{m+='Hit!';if(B.Deck.length)B.Damage.push(B.Deck.pop());if(B.Damage.length>=6)m+=' Bot has 6 damage: you win!'}
-B.Guard.splice(0).forEach(g=>B.Drop.push(g));say(m);sync()}
-let PIC={},picFor='';try{PIC=JSON.parse(localStorage.getItem('vgpic')||'{}')}catch(e){}
-function setPic(inp){const f=inp.files[0];if(!f||!picFor)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,260/im.height);const cv=document.createElement('canvas');cv.width=im.width*k;cv.height=im.height*k;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);PIC[picFor]=cv.toDataURL('image/jpeg',.7);try{localStorage.setItem('vgpic',JSON.stringify(PIC))}catch(e){status('Picture kept for this session only (storage full).')}inp.value='';render()};im.src=r.result};r.readAsDataURL(f)}
-function sortHand(){S.Hand.sort((a,b)=>(a.gr||0)-(b.gr||0)||a.n.localeCompare(b.n));sync()}
-const PH=['Stand','Draw','Ride','Main','Battle','End'];
-let pi=-1,turn=0,first=null;
-function endTurn(){if(!turn)return status('Tap Start turn first.');pi=-1;say('Turn '+turn+' ended.');try{if(BOT)botTurn()}catch(e){status('Bot error: '+e.message)}phUI()}
-function layout(){const d=byId('bar').offsetHeight,a=byId('act');document.documentElement.style.setProperty('--dh',d+'px');document.body.style.paddingBottom=(d+(a.classList.contains('on')?a.offsetHeight:0)+24)+'px'}
-setInterval(layout,300);
-function phUI(){const f1=turn==1&&first;const H=['Your cards stand.',f1?'First player does not draw on turn 1.':'Draw one card.','Optional: tap Ride and discard any card (normally grade equal or higher). Persona ride is available at any time.','Call units: tap a hand card, then a rear-guard circle. Play Order cards and use abilities.',f1?'First player cannot attack on turn 1. Move on.':'Attack: tap a front unit, then Rest. After a Vanguard attack tap Drive. If you are hit, tap Damage chk.','Turn over. Tap End turn.'];
-byId('pn').textContent=pi<0?(turn?'Opponent\'s turn':'Not started'):'Turn '+turn+' · '+PH[pi]+' phase';
-byId('pt').textContent=pi<0?'Tap Start turn when it is your turn.':H[pi];
-byId('pb').textContent=pi<0?'Start turn':pi==5?'End turn':'Next: '+PH[pi+1];byId('rb').style.display=pi==2?'':'none'}
-function nextPhase(){if(pi==5){endTurn();return}
-if(pi<0){turn++;if(turn==1)first=confirm('Are you going first?\nOK = first, Cancel = second');standAll();if(!(turn==1&&first))draw();pi=2;say('Turn '+turn+': stood'+(turn==1&&first?'':' and drew')+'. Ride phase.')}else pi++;phUI()}
-function rideNow(){const v=S.VG[0],g=v?v.gr||0:-1;const nx=S.Ride.filter(c=>(c.gr||0)>g&&!/crest/i.test(c.g||'')).sort((a,b)=>a.gr-b.gr)[0];
-if(!nx)return status('No higher-grade card in your Ride deck.');const w=byId('vw');w.innerHTML='';byId('vf').style.display='none';
-byId('vt').textContent='Ride '+nx.n+': discard one card from hand';const o=S.Hand.map((c,i)=>[c,i]).filter(([c])=>(c.gr||0)>=nx.gr);
-if(!o.length)w.textContent='No grade '+nx.gr+'+ card in hand. Check your G notes, or skip riding.';
-o.forEach(([c,i])=>{const e=cardEl(c,'Hand',i,true);e.onclick=()=>{S.Drop.push(S.Hand.splice(i,1)[0]);if(S.VG.length)S.Soul.push(S.VG.pop());S.VG.push(S.Ride.splice(S.Ride.indexOf(nx),1)[0]);byId('mView').close();say('Rode '+nx.n);sync()};w.append(e)});byId('mView').showModal()}
-let LK=[];
-function lookN(n){n=Math.min(Math.max(n,0),S.Deck.length);if(!n)return;LK=S.Deck.slice(-n).reverse().map(c=>c.id);say('Looked at top '+n+' card(s) of deck');lookUI()}
-function lookUI(){const w=byId('lw');w.innerHTML='';byId('lt').textContent='Top of deck: '+LK.length+' to decide ('+S.Deck.length+' in deck)';
-LK=LK.filter(id=>S.Deck.some(c=>c.id==id));
-LK.forEach(id=>{const i=S.Deck.findIndex(c=>c.id==id);const c=S.Deck[i];const r=document.createElement('div');r.style.cssText='display:flex;gap:6px;align-items:center;border-bottom:1px solid var(--bd);padding:4px 0';
-const e=cardEl(c,'Deck',i,false);e.onclick=()=>showInfo(c);r.append(e);const x=document.createElement('div');x.style.cssText='display:flex;gap:4px;flex-wrap:wrap';
-['Hand','Drop','Soul','Order','Call','Bottom'].forEach(z=>{const b=document.createElement('button');b.textContent=z;b.onclick=()=>lookAct(id,z);x.append(b)});r.append(x);w.append(r)})}
-function lookAct(id,z){const i=S.Deck.findIndex(c=>c.id==id);if(i<0)return;let t=z;
-if(z=='Call'){t=['RG1','RG2','RG3','RG4','RG5'].find(k=>!S[k].length);if(!t)return status('No empty rear-guard circle.')}
-const c=S.Deck.splice(i,1)[0];c.r=false;c.p=0;c.fd=false;if(PR&&(t=='RG1'||t=='RG2'))c.p=10000;if(z=='Bottom')S.Deck.unshift(c);else S[t].push(c);
-LK=LK.filter(x=>x!=id);lookUI();sync()}
-function lookShow(){const n=LK.map(id=>(S.Deck.find(c=>c.id==id)||{}).n).filter(Boolean);if(n.length)say('Revealed: '+n.join(', '))}
-let ENERGY=0,OPPE=0;
-function resEl(){const d=document.createElement('div');d.style.cssText='display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin:6px 0';
-const l=document.createElement('div');l.style.cssText='color:var(--mu);width:100%';l.textContent='Energy '+ENERGY+'/10  ·  Damage '+S.Damage.length+' ('+S.Damage.filter(c=>c.fd).length+' face down)';d.append(l);
-const B=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;d.append(b)};
-B('Energy +1',()=>{ENERGY=Math.min(10,ENERGY+1);say('Energy charge: '+ENERGY);sync()});
-B('Energy -1',()=>{ENERGY=Math.max(0,ENERGY-1);say('Energy blast: '+ENERGY);sync()});
-B('Counter blast',()=>{const c=[...S.Damage].reverse().find(x=>!x.fd);if(!c)return status('No face-up damage to counter blast.');c.fd=true;say('Counter blast 1');sync()});
-B('Counter charge',()=>{const c=[...S.Damage].reverse().find(x=>x.fd);if(!c)return status('No face-down damage to counter charge.');c.fd=false;say('Counter charge 1');sync()});
-B('Soul blast',()=>{if(!S.Soul.length)return status('Soul is empty.');S.Drop.push(S.Soul.pop());say('Soul blast 1');sync()});
-B('Soul charge',()=>{if(!S.Deck.length)return;S.Soul.push(S.Deck.pop());say('Soul charge 1');sync()});return d}
-function pick(z,i){const same=sel&&sel.z==z&&sel.i==i;byId('mView').close();const c=S[z][i];if(same){if(c)showInfo(c);return}sel={z,i};if(c)c.nw=false;render()}
-function draw(){if(S.Deck.length){const c=S.Deck.pop();c.nw=true;S.Hand.push(c);sync()}}
-function endTurn(){if(!turn)return status('Tap Start turn first.');PR=false;FIELD.forEach(z=>S[z].forEach(c=>{c.p=0;c.cr=0;c.dr=0}));Object.values(S).forEach(a=>a.forEach(c=>c.nw=false));pi=-1;say('Turn '+turn+' ended.');try{if(BOT)botTurn()}catch(e){status('Bot error: '+e.message)}phUI();render()}
-function front(v){['RG1','RG2','VG'].forEach(z=>S[z].forEach(c=>c.p=(c.p||0)+v))}
-function trig(c,w){const t=c.tr;if(!t)return{p:0,cr:0};const D=w=='me'?S:BOT,O=w=='me'?BOT:S;
-if(t=='draw'&&D.Deck.length){const d=D.Deck.pop();d.nw=w=='me';D.Hand.push(d)}
-if(t=='heal'&&D.Damage.length&&D.Damage.length>=O.Damage.length)D.Drop.push(D.Damage.pop());
-return{p:10000,cr:t=='critical'?1:0}}
-function personaRide(){const l=S.Ride.filter(c=>!/crest/i.test(c.g||''));const w=byId('vw');w.innerHTML='';byId('vf').style.display='none';byId('vt').textContent='Persona ride: choose a Ride deck card';
-if(!l.length)w.textContent='No cards in your Ride deck.';
-l.forEach(c=>{const e=cardEl(c,'Ride',S.Ride.indexOf(c),true);e.onclick=()=>{if(S.VG.length)S.Soul.push(S.VG.pop());S.VG.push(S.Ride.splice(S.Ride.indexOf(c),1)[0]);front(10000);PR=true;byId('mView').close();say('Persona ride: '+c.n+'. Front row +10000');sync()};w.append(e)});byId('mView').showModal()}
-function rideNow(){const v=S.VG[0],g=v?v.gr||0:-1;const nx=S.Ride.filter(c=>(c.gr||0)>g&&!/crest/i.test(c.g||'')).sort((a,b)=>a.gr-b.gr)[0];
-if(!nx)return status('No higher-grade card in your Ride deck.');const w=byId('vw');w.innerHTML='';byId('vf').style.display='none';
-byId('vt').textContent='Ride '+nx.n+': discard any card from hand';if(!S.Hand.length)w.textContent='Your hand is empty.';
-S.Hand.map((c,i)=>[c,i]).forEach(([c,i])=>{const e=cardEl(c,'Hand',i,true);e.onclick=()=>{S.Drop.push(S.Hand.splice(i,1)[0]);if(S.VG.length)S.Soul.push(S.VG.pop());S.VG.push(S.Ride.splice(S.Ride.indexOf(nx),1)[0]);byId('mView').close();say('Rode '+nx.n);sync()};w.append(e)});byId('mView').showModal()}
-function atkBot(z,i){const B=BOT,c=S[z][i];if(!c||c.r)return status('Unit is resting or missing.');
-let p=vgP(c);const bz={VG:'RG4',RG1:'RG3',RG2:'RG5'}[z],bo=S[bz][0];if(bo&&!bo.r){p+=vgP(bo);bo.r=true}c.r=true;sel=null;
-const t=B.VG[0],bp=t?t.pw||0:0,n=(z=='VG'?(c.dv||1):0)+(c.dr||0);let cr=1+(c.cr||0),sh=0,gc=0,m='Attack '+p+' vs '+bp+'. ';
-B.Hand.sort((a,b)=>(b.sh||5000)-(a.sh||5000));
-while(bp+sh<=p+n*10000&&B.Hand.length&&gc<3){const x=B.Hand.shift();sh+=x.sh||5000;B.Guard.push(x);gc++}
-m+=gc?'1) Bot guards with '+gc+' card(s) (+'+sh+'). ':'1) No guard. ';
-for(let k=0;k<n&&S.Deck.length;k++){const d=S.Deck.pop();d.nw=true;S.Trig.push(d);const o=trig(d,'me');p+=o.p;cr+=o.cr;
-if(d.tr=='front')['RG1','RG2','VG'].filter(q=>q!=z).forEach(q=>S[q].forEach(u=>u.p=(u.p||0)+10000));m+='2) Drive: '+d.n+(d.tr?' ('+d.tr+')':'')+'. '}
-if(p>=bp+sh){m+='3) Hit ('+p+' vs '+(bp+sh)+'), '+cr+' damage. ';for(let k=0;k<cr&&B.Deck.length;k++){const d=B.Deck.pop();B.Damage.push(d);if(d.tr=='draw'&&B.Deck.length)B.Hand.push(B.Deck.pop())}
-if(B.Damage.length>=6)m+='Bot has 6 damage: you win!'}else m+='3) Blocked ('+p+' vs '+(bp+sh)+'). ';
-B.Guard.splice(0).forEach(x=>B.Drop.push(x));S.Trig.splice(0).forEach(x=>{x.nw=true;S.Hand.push(x)});say(m);sync();banner(m,[['OK',hideB]])}
-function botRes(){if(!cur)return;const B=BOT,sh=S.Guard.reduce((a,c)=>a+(c.sh||5000),0);let p=cur.p,cr=1,m='Bot attacks with '+p+'. 1) Guard +'+sh+'. ';
-if(cur.z=='VG'&&B.Deck.length){const d=B.Deck.pop();B.Trig.push(d);const o=trig(d,'bot');p+=o.p;cr+=o.cr;m+='2) Bot drive: '+d.n+(d.tr?' ('+d.tr+')':'')+'. '}
-const need=vgP(S.VG[0])+sh;
-if(p>=need){m+='3) Hit ('+p+' vs '+need+'). ';for(let k=0;k<cr&&S.Deck.length;k++){const d=S.Deck.pop();d.nw=true;S.Damage.push(d);const o=trig(d,'me');m+='Damage check: '+d.n+(d.tr?' ('+d.tr+', Vanguard +'+o.p+')':'')+'. ';if(o.p&&S.VG[0])S.VG[0].p=(S.VG[0].p||0)+o.p}
-if(S.Damage.length>=6)m+='You have 6 damage: you lose.'}else m+='3) Blocked ('+p+' vs '+need+'). ';
-S.Guard.splice(0).forEach(c=>{c.r=false;c.p=0;S.Drop.push(c)});say(m);sync();nextAtk()}
-function banner(t,bs){byId('at').textContent=t;const b=byId('ab');b.innerHTML='';bs.forEach(([l,f],k)=>{const e=document.createElement('button');e.textContent=l;if(k==bs.length-1)e.className='p';e.onclick=f;b.append(e)});byId('atk').style.display='block'}
-function hideB(){byId('atk').style.display='none'}
-function guardPick(){const w=byId('vw');byId('vf').style.display='none';const go=()=>{w.innerHTML='';const sh=S.Guard.reduce((a,c)=>a+(c.sh||5000),0);byId('vt').textContent='Guard: shield '+sh+'. Tap cards to guard with.';
-S.Hand.forEach((c,i)=>{const e=cardEl(c,'Hand',i,true);e.onclick=()=>{S.Guard.push(S.Hand.splice(i,1)[0]);render();go()};w.append(e)})};go();if(!byId('mView').open)byId('mView').showModal()}
-function nextAtk(){const B=BOT;if(!atkQ.length){B.Trig.splice(0).forEach(c=>B.Drop.push(c));hideB();cur=null;say('Bot turn over. Tap Start turn.');pi=-1;phUI();render();return}
-cur=atkQ.shift();B[cur.z][0].r=true;render();
-if(cur.z!='VG'&&cur.p<vgP(S.VG[0])){say('Bot '+cur.n+' attacks with '+cur.p+': too low to hit your Vanguard.');cur=null;nextAtk();return}
-banner('Bot '+cur.n+' attacks your Vanguard with '+cur.p+' (your Vanguard: '+vgP(S.VG[0])+'). Guard if you want, then tap Resolve. Resolve does the drive check and your damage check automatically.',[['Guard…',guardPick],['Resolve',botRes]])}
-function botRes(){if(!cur)return;byId('mView').close&&byId('mView').open&&byId('mView').close();const B=BOT,sh=S.Guard.reduce((a,c)=>a+(c.sh||5000),0);let p=cur.p,cr=1,m='Bot attacks with '+p+'. 1) Guard +'+sh+'. ';
-if(cur.z=='VG'&&B.Deck.length){const d=B.Deck.pop();B.Trig.push(d);const o=trig(d,'bot');p+=o.p;cr+=o.cr;m+='2) Bot drive: '+d.n+(d.tr?' ('+d.tr+')':'')+'. '}
-const need=vgP(S.VG[0])+sh;
-if(p>=need){m+='3) Hit ('+p+' vs '+need+'). ';for(let k=0;k<cr&&S.Deck.length;k++){const d=S.Deck.pop();d.nw=true;S.Damage.push(d);const o=trig(d,'me');m+='Damage check: '+d.n+(d.tr?' ('+d.tr+', Vanguard +'+o.p+')':'')+'. ';if(o.p&&S.VG[0])S.VG[0].p=(S.VG[0].p||0)+o.p}
-if(S.Damage.length>=6)m+='You have 6 damage: you lose.'}else m+='3) Blocked ('+p+' vs '+need+'). ';
-S.Guard.splice(0).forEach(c=>{c.r=false;c.p=0;S.Drop.push(c)});say(m);sync();banner(m,[['Next',()=>{hideB();nextAtk()}]])}
+let BOT=null,atkQ=[],cur=null,botFirstPref='me';
+
+function updBotOrderUI(){
+  byId('botOrdMe').className=botFirstPref==='me'?'p':'';
+  byId('botOrdBot').className=botFirstPref==='bot'?'p':'';
+  byId('botOrdRnd').className=botFirstPref==='random'?'p':'';
+}
+
+function botStart(){
+  const d=parse(byId('bd').value.trim()||DEFBOT);
+  const B=blank();
+  B.Ride=d.Ride.sort((a,b)=>a.gr-b.gr);
+  B.Deck=d.Deck;B.G=d.G;shuffle(B.Deck);
+  if(B.Ride.length)B.VG.push(B.Ride.shift());
+  for(let i=0;i<5&&B.Deck.length;i++)B.Hand.push(B.Deck.pop());
+  BOT=B;OPP=B;conn=null;pi=-1;turn=0;cur=null;atkQ=[];
+  const go1st=botFirstPref==='me'?true:botFirstPref==='bot'?false:Math.random()<0.5;
+  first=go1st;
+  phUI();byId('mBot').close();
+  if(go1st){
+    say('Bot match started. YOU go 1st: mulligan if needed, then tap Start turn (no draw or attack on Turn 1).');
+  }else{
+    say('Bot match started. BOT goes 1st: mulligan if needed, then tap Start turn to let the bot take Turn 1.');
+  }
+  render();
+}
+
+function botTurn(isTurn1){
+  if(!BOT)return status('Start a bot match first (Bot button).');
+  const B=BOT;
+  FIELD.forEach(z=>B[z].forEach(c=>{c.r=false;c.p=0;c.cr=0}));
+  if(!B.Deck.length){say('Bot has no cards left. You win!');return}
+  let act='';
+  if(isTurn1){
+    act='Bot Turn 1 (no draw on T1)';
+  }else{
+    B.Hand.push(B.Deck.pop());
+    act='Bot draws';
+  }
+  const nx=B.Ride[0];
+  if(nx){
+    const i=B.Hand.findIndex(c=>c.gr>=nx.gr);
+    if(i>=0){
+      B.Drop.push(B.Hand.splice(i,1)[0]);
+      if(B.VG.length)B.Soul.push(B.VG.pop());
+      B.VG.push(B.Ride.shift());
+      act+=', rides '+B.VG[0].n;
+    }
+  }
+  const g=B.VG[0]?B.VG[0].gr:0;
+  B.Hand.sort((a,b)=>b.pw-a.pw);
+  ['RG1','RG2','RG3','RG4','RG5'].forEach(z=>{
+    if(!B[z].length&&B.Hand.length>2){
+      const i=B.Hand.findIndex(c=>c.gr<=g);
+      if(i>=0){B[z].push(B.Hand.splice(i,1)[0]);act+=', calls '+B[z][0].n}
+    }
+  });
+  if(isTurn1){
+    say(act+' (cannot attack on Turn 1). Bot ends Turn 1.');
+    turn=2;myTurn=true;
+    standAll();draw();
+    pi=2;phUI();render();
+    say('Your Turn 2: stood and drew. Ride phase.');
+    return;
+  }
+  atkQ=[];
+  const bz={VG:'RG4',RG1:'RG3',RG2:'RG5'};
+  ['RG1','RG2','VG'].forEach(z=>{
+    const c=B[z][0];if(!c)return;
+    let p=c.pw||0;
+    const bo=B[bz[z]][0];
+    if(bo){p+=bo.pw||0;bo.r=true}
+    atkQ.push({z,p,n:c.n});
+  });
+  say(act+'.');render();nextAtk();
+}
+
+function guardBanner(){
+  if(!cur)return;
+  const vp=vgP(S.VG[0]),sh=S.Guard.reduce((a,c)=>a+(c.sh||5000),0),tot=vp+sh;
+  banner('Bot '+cur.n+' attacks with '+cur.p+(cur.z=='VG'?' (it will also drive check)':'')+'. Vanguard '+vp+' + shield '+sh+' = '+tot+'. '+(cur.p>=tot?'Gets through unless you guard more.':'Guarded!'),[['Guard…',guardModal],['Done guarding',botRes]]);
+}
+
+function nextAtk(){
+  const B=BOT;
+  if(!atkQ.length){
+    B.Trig.splice(0).forEach(c=>B.Drop.push(c));
+    B.FIELD&&FIELD.forEach(z=>B[z].forEach(c=>c.p=0));
+    clearTurnBuffs();
+    hideB();cur=null;
+    say('Bot turn over (end-of-turn trigger buffs cleared). Tap Start turn.');
+    pi=-1;phUI();render();
+    return;
+  }
+  cur=atkQ.shift();
+  B[cur.z][0].r=true;
+  render();
+  if(cur.z!='VG'&&cur.p<vgP(S.VG[0])){
+    say('Bot '+cur.n+' attacks with '+cur.p+': too low to hit your Vanguard.');
+    cur=null;nextAtk();return;
+  }
+  guardBanner();guardModal();
+}
+
+async function botRes(){
+  if(!cur||cur.busy)return;
+  cur.busy=true;
+  if(byId('mView').open)byId('mView').close();
+  if(byId('mGuard').open)byId('mGuard').close();
+  let dm=[];
+  const B=BOT,sh=S.Guard.reduce((a,c)=>a+(c.sh||5000),0);
+  let p=cur.p,cr=1,m='1) GUARD: your shield +'+sh+'. ';
+  if(cur.z=='VG'&&B.Deck.length){
+    const d=B.Deck.pop();B.Trig.push(d);
+    const o=trig(d,'bot');p+=o.p;cr+=o.cr;
+    m+='2) BOT DRIVE CHECK: '+d.n+(d.tr?' ['+d.tr+', +'+o.p+' power]':' [no trigger]')+'. ';
+  }
+  const need=vgP(S.VG[0])+sh;
+  if(p>=need){
+    m+='3) HIT: '+p+' vs your '+need+'. ';
+    for(let k=0;k<cr&&S.Deck.length;k++){
+      const d=S.Deck.pop();d.nw=true;S.Damage.push(d);dm.push(d);render();
+      if(!d.tr){m+='YOUR DAMAGE CHECK: '+d.n+' [no trigger]. ';continue}
+      if(d.tr=='front'){trig(d,'me');front(10000);m+='YOUR DAMAGE CHECK: '+d.n+' [front, +10000 until end of bot turn]. ';continue}
+      const q=await askTrig(d,'VG','Damage check');
+      giveTrig(d,q.pt,q.ct,null);
+      m+='YOUR DAMAGE CHECK: '+d.n+' ['+d.tr+' +10000 until end of bot turn]. ';
+    }
+    if(S.Damage.length>=6)m+='You have 6 damage: you lose.';
+  }else m+='3) GUARDED: '+p+' vs your '+need+', the attack fails.';
+  S.Guard.splice(0).forEach(c=>{delete c._from;c.r=false;c.p=0;S.Drop.push(c)});
+  say(m);sync();
+  banner(m,[['Next',()=>{hideB();nextAtk()}]],[...(cur&&cur.z=='VG'?B.Trig.slice(-1):[]),...dm]);
+}
+
+let AT=null;
+function atkBot(z,i){
+  if(turn===1&&first===true)return status('First player cannot attack on Turn 1.');
+  const B=BOT,c=S[z][i];
+  if(!c||c.r)return status('Unit is resting or missing.');
+  let p=vgP(c);
+  const bz={VG:'RG4',RG1:'RG3',RG2:'RG5'}[z],bo=S[bz][0];
+  if(bo&&!bo.r){p+=vgP(bo);bo.r=true}
+  c.r=true;sel=null;
+  const t=B.VG[0],bp=t?t.pw||0:0,n=(z=='VG'?(c.dv||1):0)+(c.dr||0);
+  AT={z,p,bp,n,cr:1+(c.cr||0),sh:0,gc:0,t:'Your '+c.n+' attacks with '+p+'. '};
+  B.Hand.sort((a,b)=>(b.sh||5000)-(a.sh||5000));
+  while(bp+AT.sh<=p+n*10000&&B.Hand.length&&AT.gc<3){
+    const x=B.Hand.shift();AT.sh+=x.sh||5000;B.Guard.push(x);AT.gc++;
+  }
+  const m='STEP 1 GUARD: bot guards with '+AT.gc+' card(s), +'+AT.sh+' shield. Your '+p+' vs bot '+(bp+AT.sh)+' ('+(p>=bp+AT.sh?'gets through so far':'guarded so far')+'). ';
+  AT.t+=m;render();
+  banner('Your '+c.n+' attacks with '+p+'. '+m,[[n?'Next: DRIVE CHECK ('+n+')':'Next: Damage check',n?atkDrive:atkDmg]]);
+}
+function atkDrive(){const A=AT;A.k=0;A.dm='STEP 2 DRIVE CHECK: ';drvNext()}
+function drvNext(){
+  const A=AT;
+  if(A.k>=A.n||!S.Deck.length){
+    A.dm+='Power now '+A.p+' vs bot '+(A.bp+A.sh)+'.';A.t+=A.dm;render();
+    banner(A.dm,[['Next: Damage check',atkDmg]]);return;
+  }
+  const d=S.Deck.pop();A.k++;d.nw=true;S.Trig.push(d);const t=d.tr;
+  A.dm+='['+A.k+'/'+A.n+'] '+d.n+(t?' ['+t+']':' [no trigger]')+'. ';
+  if(!t){render();drvNext();return}
+  trig(d,'me');
+  if(t=='front'){
+    ['RG1','RG2','VG'].forEach(q=>S[q].forEach(u=>u.p=(u.p||0)+10000));
+    A.p+=10000;A.dm+='Front row +10000. ';render();drvNext();return;
+  }
+  render();trigPick(d,A);
+}
+function trigPick(d,A){
+  const crit=d.tr=='critical';let pw=A.pw||null,cr=A.cr2||null;
+  const w=byId('vw');byId('vf').style.display='none';
+  banner('Drive check: '+d.n+' ['+d.tr+']. Choose where the power'+(crit?' and critical go.':' goes.'),[['Choose targets',()=>trigPick(d,A)]]);
+  const nm=z=>S[z][0].n;
+  const go=()=>{
+    w.innerHTML='';byId('vt').textContent='Trigger: '+d.n+' ['+d.tr+']';
+    const i=document.createElement('div');i.style.cssText='width:100%;margin-bottom:6px';
+    i.textContent='Power +10000 → '+(pw?nm(pw):'(choose)')+(crit?'   |   Critical +1 → '+(cr?nm(cr):'(choose)'):'');
+    w.append(i);
+    ['VG','RG1','RG2','RG3','RG4','RG5'].forEach(z=>{
+      const c=S[z][0];if(!c)return;
+      const r=document.createElement('div');r.style.cssText='display:flex;gap:5px;align-items:center;width:100%;border-bottom:1px solid var(--bd);padding:3px 0';
+      const e=cardEl(c,z,0,true);e.onclick=()=>showInfo(c);r.append(e);
+      const B=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;r.append(b)};
+      B('Power',()=>{pw=z;go()});
+      if(crit){B('Crit',()=>{cr=z;go()});B('Both',()=>{pw=cr=z;go()})}
+      w.append(r);
+    });
+    const ok=document.createElement('button');ok.className='p';ok.textContent='Confirm';ok.style.marginTop='8px';
+    ok.onclick=()=>{
+      if(!pw||(crit&&!cr))return status('Choose a target first.');
+      const u=S[pw][0];u.p=(u.p||0)+10000;if(pw==A.z)A.p+=10000;
+      if(crit){const v=S[cr][0];v.cr=(v.cr||0)+1;if(cr==A.z)A.cr+=1}
+      A.dm+='Power → '+nm(pw)+(crit?', Critical → '+nm(cr):'')+'. ';
+      byId('mView').close();render();drvNext();
+    };
+    w.append(ok);
+  };
+  go();if(!byId('mView').open)byId('mView').showModal();
+}
+function atkDmg(){
+  const A=AT,B=BOT;let m='STEP 3 RESULT: ';
+  if(A.p>=A.bp+A.sh){
+    m+='HIT! '+A.p+' vs '+(A.bp+A.sh)+'. Bot damage check x'+A.cr+': ';
+    for(let k=0;k<A.cr&&B.Deck.length;k++){
+      const d=B.Deck.pop();B.Damage.push(d);
+      m+=d.n+(d.tr?' ['+d.tr+']':'')+'. ';
+      if(d.tr=='draw'&&B.Deck.length)B.Hand.push(B.Deck.pop());
+    }
+    if(B.Damage.length>=6)m+='Bot has 6 damage: YOU WIN!';
+  }else m+='GUARDED. '+A.p+' vs '+(A.bp+A.sh)+', the attack fails.';
+  B.Guard.splice(0).forEach(x=>B.Drop.push(x));
+  S.Trig.splice(0).forEach(x=>{x.nw=true;S.Hand.push(x)});
+  say(A.t+m);sync();
+  banner(m,[['Done',hideB]],A.p>=A.bp+A.sh?B.Damage.slice(-A.cr):[]);
+}
+
+/* Deck Library & Share Links */
 const b64=u=>{let t='';u.forEach(x=>t+=String.fromCharCode(x));return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const unb64=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';return Uint8Array.from(atob(t),c=>c.charCodeAt(0))};
-async function enc(t){const b=new TextEncoder().encode(t);if(typeof CompressionStream=='undefined')return 'p'+b64(b);
-return 'z'+b64(new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()))}
-async function dec(t){const b=unb64(t.slice(1));if(t[0]=='p')return new TextDecoder().decode(b);
-return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()}
-async function shareDeck(){const t=byId('dl').value.trim();if(!t)return status('Paste a decklist first.');
-const u=location.href.split('#')[0]+'#d='+await enc(t)+'&n='+encodeURIComponent(byId('dn').value.trim());
-try{await navigator.clipboard.writeText(u);status('Share link copied. Send it to anyone; opening it loads this deck.')}catch(e){prompt('Copy this link and send it:',u)}}
+async function enc(t){const b=new TextEncoder().encode(t);if(typeof CompressionStream=='undefined')return 'p'+b64(b);return 'z'+b64(new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()))}
+async function dec(t){const b=unb64(t.slice(1));if(t[0]=='p')return new TextDecoder().decode(b);return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()}
+async function shareDeck(){
+  const t=byId('dl').value.trim();if(!t)return status('Paste a decklist first.');
+  const u=location.href.split('#')[0]+'#d='+await enc(t)+'&n='+encodeURIComponent(byId('dn').value.trim());
+  try{await navigator.clipboard.writeText(u);status('Share link copied. Send it to anyone; opening it loads this deck.')}catch(e){prompt('Copy this link and send it:',u)}
+}
 function lib(){try{return JSON.parse(localStorage.getItem('vglib')||'{}')}catch(e){return {}}}
-function saveLib(){const t=byId('dl').value.trim();if(!t)return;const L=lib();const n=byId('dn').value.trim()||'Deck '+(Object.keys(L).length+1);L[n]=t;
-try{localStorage.setItem('vglib',JSON.stringify(L))}catch(e){status('Could not save (storage full).')}byId('dn').value=n;sv(t);showLib()}
-function showLib(){const d=byId('dlist'),L=lib();d.innerHTML='';const ks=Object.keys(L);if(ks.length)d.append(Object.assign(document.createElement('div'),{textContent:'My decks',style:'color:var(--mu);font-size:11px;margin-bottom:4px'}));
-ks.forEach(k=>{const r=document.createElement('div');r.style.cssText='display:flex;gap:5px;align-items:center;margin-bottom:4px';const n=document.createElement('span');n.textContent=k;n.style.flex='1';r.append(n);
-const a=document.createElement('button');a.textContent='Load';a.onclick=()=>{byId('dl').value=L[k];byId('dn').value=k};r.append(a);
-const x=document.createElement('button');x.textContent='Delete';x.onclick=()=>{delete L[k];try{localStorage.setItem('vglib',JSON.stringify(L))}catch(e){}showLib()};r.append(x);d.append(r)})}
-async function loadShared(){const m=location.hash.match(/^#d=([^&]+)(?:&n=(.*))?/);if(!m)return;
-try{byId('dl').value=await dec(m[1]);byId('dn').value=decodeURIComponent(m[2]||'');showLib();byId('mDeck').showModal();status('Shared deck loaded. Tap Save to my list, or Save & New game.')}catch(e){status('That share link could not be read.')}}
-let AT=null,PR=false;
-function askTrig(d,att,label){return new Promise(res=>{const m=byId('mTrig'),b=byId('tb');let pt=att,ct=att;const crit=d.tr=='critical';
-const U=['VG','RG1','RG2','RG3','RG4','RG5'].filter(k=>S[k].length);m.oncancel=e=>e.preventDefault();
-byId('tt').textContent=(label||'Drive check')+': '+d.n+' ['+d.tr+']';
-const go=()=>{b.innerHTML='';
-const sec=(t,cur,set)=>{const h=document.createElement('div');h.textContent=t;h.style.cssText='color:var(--mu);margin:8px 0 3px';b.append(h);const r=document.createElement('div');r.style.cssText='display:flex;gap:4px;flex-wrap:wrap';
-U.forEach(k=>{const x=document.createElement('button');x.textContent=(k=='VG'?'Vanguard':'Rear '+k.slice(2))+': '+S[k][0].n.slice(0,16);if(k==cur)x.className='p';x.onclick=()=>{set(k);go()};r.append(x)});b.append(r)};
-sec('+10000 power goes to:',pt,k=>pt=k);if(crit)sec('+1 critical goes to:',ct,k=>ct=k);
-const r=document.createElement('div');r.style.cssText='display:flex;gap:6px;margin-top:10px;flex-wrap:wrap';
-const a1=document.createElement('button');a1.textContent='Everything to the attacker';a1.onclick=()=>{pt=ct=att;go()};r.append(a1);
-const ok=document.createElement('button');ok.className='p';ok.textContent='Confirm';ok.onclick=()=>{m.close();res({pt,ct})};r.append(ok);b.append(r)};
-go();m.showModal()})}
-function giveTrig(d,pt,ct,A){const o=trig(d,'me');const t=S[pt][0];if(t)t.p=(t.p||0)+o.p;if(pt==A.z)A.p+=o.p;
-if(o.cr){if(ct==A.z)A.cr+=o.cr;else if(S[ct][0])S[ct][0].cr=(S[ct][0].cr||0)+o.cr}}
-async function atkDrive(){const A=AT;if(A.busy)return;A.busy=true;let m='STEP 2 DRIVE CHECK: ';
-for(let k=0;k<A.n&&S.Deck.length;k++){const d=S.Deck.pop();d.nw=true;S.Trig.push(d);render();
-if(!d.tr){m+=d.n+' [no trigger]. ';continue}
-if(d.tr=='front'){trig(d,'me');['RG1','RG2','VG'].forEach(q=>S[q].forEach(u=>u.p=(u.p||0)+10000));if(['RG1','RG2','VG'].includes(A.z))A.p+=10000;m+=d.n+' [front, +10000 to front row]. ';continue}
-const r=await askTrig(d,A.z);giveTrig(d,r.pt,r.ct,A);m+=d.n+' ['+d.tr+': power to '+S[r.pt][0].n+(d.tr=='critical'?', crit to '+S[r.ct][0].n:'')+']. '}
-m+='Power now '+A.p+' vs bot '+(A.bp+A.sh)+'.';A.t+=m;A.busy=false;render();banner(m,[['Next: Damage check',atkDmg]],[...S.Trig])}
-let RFZ='Soul',RFP=false;
-function rideFrom(z){if(z)RFZ=z;const w=byId('vw');byId('vf').style.display='none';w.innerHTML='';
-byId('vt').textContent='Ride over your Vanguard from '+lb(RFZ)+(RFP?' (persona ride)':'');
-const bar=document.createElement('div');bar.style.cssText='width:100%;display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px';
-['Hand','Ride','Soul','Drop','Bind','Deck','G'].forEach(k=>{const b=document.createElement('button');b.textContent=lb(k);if(k==RFZ)b.className='p';b.onclick=()=>rideFrom(k);bar.append(b)});
-const pb=document.createElement('button');pb.textContent='Persona: '+(RFP?'ON':'OFF');pb.onclick=()=>{RFP=!RFP;rideFrom()};bar.append(pb);w.append(bar);
-S[RFZ].map((c,i)=>[c,i]).reverse().forEach(([c,i])=>{const e=cardEl(c,RFZ,i,true);e.onclick=()=>{const x=S[RFZ].splice(i,1)[0];x.fd=false;x.r=false;if(S.VG.length)S.Soul.push(S.VG.pop());S.VG.push(x);if(RFP){front(10000);PR=true}byId('mView').close();say('Rode '+x.n+' from '+lb(RFZ)+(RFP?' (persona ride, front row +10000)':''));sync()};w.append(e)});
-if(!S[RFZ].length)w.append(Object.assign(document.createElement('div'),{textContent:'That zone is empty.'}));
-if(!byId('mView').open)byId('mView').showModal()}
-function mv(from,i,to,atBottom){const c=S[from].splice(i,1)[0];if(!c)return;c.r=false;c.p=0;c.fd=false;if(/^RG\d$/.test(to)&&from!=to&&S[to].length){const k=S[to].splice(0);k.forEach(o=>{o.r=false;o.p=0;o.cr=0;o.dr=0;S.Drop.push(o)});say('Replaced '+k.map(o=>o.n).join(', ')+' (sent to Drop)')}
-if(PR&&(to=='RG1'||to=='RG2'))c.p=10000;
-if(atBottom)S[to].unshift(c);else S[to].push(c);sel=null;sync()}
-function guardBanner(){if(!cur)return;const vp=vgP(S.VG[0]),sh=S.Guard.reduce((a,c)=>a+(c.sh||5000),0),tot=vp+sh;
-banner('Bot '+cur.n+' attacks with '+cur.p+(cur.z=='VG'?' (it will also drive check)':'')+'. STEP 1 GUARD: your Vanguard '+vp+' + shield '+sh+' = '+tot+'. '+(cur.p>=tot?'It gets through unless you guard more.':'Guarded: it fails.')+(cur.z=='VG'?' A drive trigger adds 10000.':''),[['Guard…',guardPick],['Resolve',botRes]])}
-function guardPick(){const w=byId('vw');byId('vf').style.display='none';const go=()=>{w.innerHTML='';const sh=S.Guard.reduce((a,c)=>a+(c.sh||5000),0);byId('vt').textContent='Guard: shield so far '+sh+'. Tap cards to guard with.';
-S.Hand.forEach((c,i)=>{const e=cardEl(c,'Hand',i,true);e.onclick=()=>{S.Guard.push(S.Hand.splice(i,1)[0]);render();guardBanner();go()};w.append(e)})};go();if(!byId('mView').open)byId('mView').showModal()}
-function nextAtk(){const B=BOT;if(!atkQ.length){B.Trig.splice(0).forEach(c=>B.Drop.push(c));hideB();cur=null;say('Bot turn over. Tap Start turn.');pi=-1;phUI();render();return}
-cur=atkQ.shift();B[cur.z][0].r=true;render();
-if(cur.z!='VG'&&cur.p<vgP(S.VG[0])){say('Bot '+cur.n+' attacks with '+cur.p+': too low to hit your Vanguard.');cur=null;nextAtk();return}
-guardBanner();guardModal()}
-async function botRes(){if(!cur||cur.busy)return;cur.busy=true;if(byId('mView').open)byId('mView').close();if(byId('mGuard').open)byId('mGuard').close();let dm=[];const B=BOT,sh=S.Guard.reduce((a,c)=>a+(c.sh||5000),0);let p=cur.p,cr=1,m='1) GUARD: your shield +'+sh+'. ';
-if(cur.z=='VG'&&B.Deck.length){const d=B.Deck.pop();B.Trig.push(d);const o=trig(d,'bot');p+=o.p;cr+=o.cr;m+='2) BOT DRIVE CHECK: '+d.n+(d.tr?' ['+d.tr+', +'+o.p+' power]':' [no trigger]')+'. '}
-const need=vgP(S.VG[0])+sh;
-if(p>=need){m+='3) HIT: '+p+' vs your '+need+'. ';for(let k=0;k<cr&&S.Deck.length;k++){const d=S.Deck.pop();d.nw=true;S.Damage.push(d);dm.push(d);render();if(!d.tr){m+='YOUR DAMAGE CHECK: '+d.n+' [no trigger]. ';continue}if(d.tr=='front'){trig(d,'me');front(10000);m+='YOUR DAMAGE CHECK: '+d.n+' [front, +10000 to front row]. ';continue}const q=await askTrig(d,'VG','Damage check');giveTrig(d,q.pt,q.ct,{z:'',p:0,cr:0});m+='YOUR DAMAGE CHECK: '+d.n+' ['+d.tr+': power to '+S[q.pt][0].n+(d.tr=='critical'?', crit to '+S[q.ct][0].n:'')+']. '}
-if(S.Damage.length>=6)m+='You have 6 damage: you lose.'}else m+='3) GUARDED: '+p+' vs your '+need+', the attack fails.';
-S.Guard.splice(0).forEach(c=>{c.r=false;c.p=0;S.Drop.push(c)});say(m);sync();banner(m,[['Next',()=>{hideB();nextAtk()}]],[...(cur&&cur.z=='VG'?B.Trig.slice(-1):[]),...dm])}
-function atkBot(z,i){const B=BOT,c=S[z][i];if(!c||c.r)return status('Unit is resting or missing.');
-let p=vgP(c);const bz={VG:'RG4',RG1:'RG3',RG2:'RG5'}[z],bo=S[bz][0];if(bo&&!bo.r){p+=vgP(bo);bo.r=true}c.r=true;sel=null;
-const t=B.VG[0],bp=t?t.pw||0:0,n=(z=='VG'?(c.dv||1):0)+(c.dr||0);
-AT={z,p,bp,n,cr:1+(c.cr||0),sh:0,gc:0,t:'Your '+c.n+' attacks with '+p+'. '};
-B.Hand.sort((a,b)=>(b.sh||5000)-(a.sh||5000));
-while(bp+AT.sh<=p+n*10000&&B.Hand.length&&AT.gc<3){const x=B.Hand.shift();AT.sh+=x.sh||5000;B.Guard.push(x);AT.gc++}
-const m='STEP 1 GUARD: bot guards with '+AT.gc+' card(s), +'+AT.sh+' shield. Your '+p+' vs bot '+(bp+AT.sh)+' ('+(p>=bp+AT.sh?'gets through so far':'guarded so far')+'). ';
-AT.t+=m;render();banner('Your '+c.n+' attacks with '+p+'. '+m,[[n?'Next: DRIVE CHECK ('+n+')':'Next: Damage check',n?atkDrive:atkDmg]])}
-function atkDmg(){const A=AT,B=BOT;let m='STEP 3 RESULT: ';
-if(A.p>=A.bp+A.sh){m+='HIT! '+A.p+' vs '+(A.bp+A.sh)+'. Bot damage check x'+A.cr+': ';for(let k=0;k<A.cr&&B.Deck.length;k++){const d=B.Deck.pop();B.Damage.push(d);m+=d.n+(d.tr?' ['+d.tr+']':'')+'. ';if(d.tr=='draw'&&B.Deck.length)B.Hand.push(B.Deck.pop())}
-if(B.Damage.length>=6)m+='Bot has 6 damage: YOU WIN!'}else m+='GUARDED. '+A.p+' vs '+(A.bp+A.sh)+', the attack fails.';
-B.Guard.splice(0).forEach(x=>B.Drop.push(x));S.Trig.splice(0).forEach(x=>{x.nw=true;S.Hand.push(x)});say(A.t+m);sync();banner(m,[['Done',hideB]],A.p>=A.bp+A.sh?B.Damage.slice(-A.cr):[])}
-function atkDrive(){const A=AT;A.k=0;A.dm='STEP 2 DRIVE CHECK: ';drvNext()}
-function drvNext(){const A=AT;
-if(A.k>=A.n||!S.Deck.length){A.dm+='Power now '+A.p+' vs bot '+(A.bp+A.sh)+'.';A.t+=A.dm;render();banner(A.dm,[['Next: Damage check',atkDmg]]);return}
-const d=S.Deck.pop();A.k++;d.nw=true;S.Trig.push(d);const t=d.tr;A.dm+='['+A.k+'/'+A.n+'] '+d.n+(t?' ['+t+']':' [no trigger]')+'. ';
-if(!t){render();drvNext();return}
-trig(d,'me');
-if(t=='front'){['RG1','RG2','VG'].forEach(q=>S[q].forEach(u=>u.p=(u.p||0)+10000));A.p+=10000;A.dm+='Front row +10000. ';render();drvNext();return}
-render();trigPick(d,A)}
-function trigPick(d,A){const crit=d.tr=='critical';let pw=A.pw||null,cr=A.cr2||null;const w=byId('vw');byId('vf').style.display='none';
-banner('Drive check: '+d.n+' ['+d.tr+']. Choose where the power'+(crit?' and critical go.':' goes.'),[['Choose targets',()=>trigPick(d,A)]]);
-const nm=z=>S[z][0].n;
-const go=()=>{w.innerHTML='';byId('vt').textContent='Trigger: '+d.n+' ['+d.tr+']';
-const i=document.createElement('div');i.style.cssText='width:100%;margin-bottom:6px';i.textContent='Power +10000 → '+(pw?nm(pw):'(choose)')+(crit?'   |   Critical +1 → '+(cr?nm(cr):'(choose)'):'');w.append(i);
-['VG','RG1','RG2','RG3','RG4','RG5'].forEach(z=>{const c=S[z][0];if(!c)return;const r=document.createElement('div');r.style.cssText='display:flex;gap:5px;align-items:center;width:100%;border-bottom:1px solid var(--bd);padding:3px 0';
-const e=cardEl(c,z,0,true);e.onclick=()=>showInfo(c);r.append(e);
-const B=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;r.append(b)};
-B('Power',()=>{pw=z;go()});if(crit){B('Crit',()=>{cr=z;go()});B('Both',()=>{pw=cr=z;go()})}w.append(r)});
-const ok=document.createElement('button');ok.className='p';ok.textContent='Confirm';ok.style.marginTop='8px';
-ok.onclick=()=>{if(!pw||(crit&&!cr))return status('Choose a target first.');
-const u=S[pw][0];u.p=(u.p||0)+10000;if(pw==A.z)A.p+=10000;
-if(crit){const v=S[cr][0];v.cr=(v.cr||0)+1;if(cr==A.z)A.cr+=1}
-A.dm+='Power → '+nm(pw)+(crit?', Critical → '+nm(cr):'')+'. ';byId('mView').close();render();drvNext()};w.append(ok)};
-go();if(!byId('mView').open)byId('mView').showModal()}
-function guardModal(){const m=byId('mGuard');renderGuard();if(!m.open)m.showModal()}
-function guardPick(){guardModal()}
-function renderGuard(){if(!cur)return;const vp=vgP(S.VG[0]),sh=S.Guard.reduce((a,c)=>a+(c.sh||5000),0),tot=vp+sh,hit=cur.p>=tot;const h=byId('gh');h.innerHTML='';
-const L=(t,st)=>{const d=document.createElement('div');d.textContent=t;d.style.cssText=st;h.append(d)};
-L('Bot '+cur.n+' attacks with '+cur.p,'font-size:20px;font-weight:700');
-L('Your Vanguard '+vp+' + guard '+sh+' = '+tot,'font-size:17px;margin-top:4px');
-L(hit?'WILL HIT: you need '+(cur.p-tot+1)+' more shield':'GUARDED: safe by '+(tot-cur.p),'font-size:18px;font-weight:700;margin-top:6px;padding:8px;border-radius:8px;background:'+(hit?'#7a1c1c':'#1c6b3a'));
-if(cur.z=='VG')L('Its drive check can still add +10000 per trigger.','color:var(--mu);font-size:12px;margin-top:4px');
-const mk=(box,arr,fn)=>{box.innerHTML='';arr.forEach((c,i)=>{const w=document.createElement('div');const e=cardEl(c,'Hand',i,false);e.onclick=()=>fn(i);w.append(e);const q=document.createElement('div');q.className='cap';q.textContent='+'+((c.sh||5000)/1000)+'k';w.append(q);box.append(w)});if(!arr.length)box.textContent='None'};
-mk(byId('gg'),S.Guard,i=>{S.Hand.push(S.Guard.splice(i,1)[0]);render();renderGuard();guardBanner()});
-mk(byId('gx'),S.Hand,i=>{S.Guard.push(S.Hand.splice(i,1)[0]);render();renderGuard();guardBanner()})}
-function banner(t,bs,cards){byId('at').textContent=t;const b=byId('ab');b.innerHTML='';
-bs.forEach(([l,f],k)=>{const e=document.createElement('button');e.textContent=l;e.style.cssText='font-size:16px;padding:12px 14px;flex:1';if(k==bs.length-1)e.className='p';e.onclick=f;b.append(e)});
-const c=byId('bc');c.innerHTML='';(cards||[]).forEach((x,i)=>{const w=document.createElement('div');const e=cardEl(x,'Trig',i,false);e.onclick=()=>showInfo(x);w.append(e);const q=document.createElement('div');q.className='cap';q.textContent=x.tr||'';w.append(q);c.append(w)});
-const m=byId('mBat');m.oncancel=ev=>ev.preventDefault();if(!m.open)m.showModal()}
-function hideB(){const m=byId('mBat');if(m.open)m.close()}
+function saveLib(){
+  const t=byId('dl').value.trim();if(!t)return;
+  const L=lib();const n=byId('dn').value.trim()||'Deck '+(Object.keys(L).length+1);
+  L[n]=t;
+  try{localStorage.setItem('vglib',JSON.stringify(L))}catch(e){status('Could not save (storage full).')}
+  byId('dn').value=n;sv(t);showLib();
+}
+function showLib(){
+  const d=byId('dlist'),L=lib();d.innerHTML='';
+  const ks=Object.keys(L);
+  if(ks.length)d.append(Object.assign(document.createElement('div'),{textContent:'My decks',style:'color:var(--mu);font-size:11px;margin-bottom:4px'}));
+  ks.forEach(k=>{
+    const r=document.createElement('div');r.style.cssText='display:flex;gap:5px;align-items:center;margin-bottom:4px';
+    const n=document.createElement('span');n.textContent=k;n.style.flex='1';r.append(n);
+    const a=document.createElement('button');a.textContent='Load';a.onclick=()=>{byId('dl').value=L[k];byId('dn').value=k};r.append(a);
+    const x=document.createElement('button');x.textContent='Delete';x.onclick=()=>{delete L[k];try{localStorage.setItem('vglib',JSON.stringify(L))}catch(e){}showLib()};r.append(x);
+    d.append(r);
+  });
+}
+async function loadShared(){
+  const m=location.hash.match(/^#d=([^&]+)(?:&n=(.*))?/);if(!m)return;
+  try{
+    byId('dl').value=await dec(m[1]);
+    byId('dn').value=decodeURIComponent(m[2]||'');
+    showLib();byId('mDeck').showModal();
+    status('Shared deck loaded. Tap Save to my list, or Save & New game.');
+  }catch(e){status('That share link could not be read.')}
+}
+
 byId('dl').value=ld();showLib();loadShared();phUI();render();layout();
 </script></body></html>
