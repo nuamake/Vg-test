@@ -1488,7 +1488,7 @@ function render(){
       });
       B('+1 Crit',()=>{c.cr=(c.cr||0)+1;sync()});
       B('+1 Drive',()=>{c.dr=(c.dr||0)+1;sync()});
-      if(sel.z==='VG')B(c.sw?'Sweep: ON':'Sweep front',()=>{c.sw=!c.sw;sync()});
+      if(['VG','RG1','RG2'].includes(sel.z))B(c.sw?'Sweep: ON':'Sweep front',()=>{c.sw=!c.sw;sync()});
     }else{
       ['RG1','RG2','RG3','RG4','RG5'].forEach(rz=>B('Attach '+rz,()=>mv(sel.z,sel.i,rz),'p'));
     }
