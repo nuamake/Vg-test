@@ -214,6 +214,40 @@ body.flip .side.opp .z-Damage{--cw:64px;--ch:88px}
   .bar-grid{grid-template-columns:1fr}
   .bsec-btns button{padding:7px 9px;font-size:12px}
 }
+
+/* ===== Board layout from the sketch: left = Order/G/Crest + Damage, middle = Guard + field, right = Bind, Trigger/Ride deck, Deck, Drop ===== */
+.mat3{display:grid;grid-template-columns:22% 1fr 17%;gap:10px;align-items:stretch}
+.mc-l,.mc-c,.mc-r{display:flex;flex-direction:column;gap:8px;min-width:0}
+.ogc,.trg2{display:flex;gap:4px}.ogc>*,.trg2>*{flex:1;min-width:0}
+.mc-l .z-Damage,.mc-r>.zone{flex:1}.trg2{flex:1}.trg2>.zone{min-height:78px}
+.mat3 .zone{min-height:78px;padding:4px}
+.mat3 .field .zone{min-height:150px}
+.ogc .z-Crest .c,.mat3 .z-Crest .c{width:80px;height:56px;font-size:8px}
+@media (max-width:820px){.ogc .z-Crest .c,.mat3 .z-Crest .c{width:52px;height:36px;font-size:6.5px}}
+@media (max-width:820px){.mat3 .field .zone{min-height:98px}}
+.mc-l .z-Damage,.mc-r .z-Deck,.mc-r .z-Drop{min-height:150px}
+.ogc .c,.mc-c>.zone .c,.trg2 .c,.mc-r .z-Bind .c{width:46px;height:64px;font-size:8px;padding:2px}
+.mc-r .z-Deck .c,.mc-r .z-Drop .c{width:64px;height:88px;font-size:9px}
+.mc-c>.z-Guard,.mc-r .z-Bind{--cw:44px;--ch:61px}
+.mat-extra{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.mat-extra .zone{min-height:60px}
+body.flip .side.opp .mat3,body.flip .side.opp .mat-extra{transform:rotate(180deg)}
+body.flip .side.opp .mc-r .z-Deck .c,body.flip .side.opp .mc-r .z-Drop .c{width:64px;height:88px}
+@media (max-width:820px){
+ .mat3{grid-template-columns:27% 1fr 22%;gap:6px}
+ .ogc,.trg2{flex-direction:column}
+ .mc-l .z-Damage,.mc-r .z-Deck,.mc-r .z-Drop{min-height:98px}
+ .ogc .c,.mc-c>.zone .c,.trg2 .c,.mc-r .z-Bind .c{width:34px;height:47px;font-size:6.5px}
+ .mc-r .z-Deck .c,.mc-r .z-Drop .c{width:44px;height:61px}
+ .mc-c>.z-Guard,.mc-r .z-Bind{--cw:32px;--ch:44px}
+ .side.opp .mat3{grid-template-columns:27% 1fr 22%}
+}
+@media (max-width:820px){
+ .mat3{grid-template-columns:25% minmax(0,1fr) 21%}
+ .mat3 .field{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ .mat3 .field .zone{padding:2px;overflow:hidden}
+ .mat3 .field .c,body.flip .side.opp .field .c{width:100%;max-width:58px;height:auto;aspect-ratio:5/7;font-size:7px;padding:2px}
+ .mat3 .field .c.r{margin:0}
+}
 </style>
 </head>
 <body>
@@ -324,6 +358,7 @@ body.flip .side.opp .z-Damage{--cw:64px;--ch:88px}
   <div class="row" style="margin-top:8px">
     <button class="p" onclick="saveDeck()">Save &amp; Start</button>
     <button onclick="loadSampleDeck()">Load Sample Deck</button>
+    <button onclick="pdOpen()">From pictures</button>
     <button onclick="saveToLib()">Save to Library</button>
     <button onclick="shareDeck()">Copy Share Link</button>
     <button onclick="byId('mDeck').close()">Close</button>
@@ -331,6 +366,13 @@ body.flip .side.opp .z-Damage{--cw:64px;--ch:88px}
   <div id="dlist" style="margin-top:10px"></div>
 </dialog>
 
+<dialog id="mPD"><h4>Deck list from pictures</h4>
+<div style="font-size:12px;color:var(--mu);margin-bottom:6px">Pick screenshots or photos of cards. The app reads the text in each picture (needs internet, and it can misread stylised card names), then you fix the names, counts and zones before adding them.</div>
+<input type="file" id="pdf" accept="image/*" multiple onchange="pdLoad(this)">
+<div id="pdMsg" style="color:var(--gold);font-size:12px;min-height:16px;margin:6px 0"></div>
+<div id="pdRows" style="max-height:46vh;overflow:auto"></div>
+<label style="font-size:12px;display:block;margin:6px 0"><input type="checkbox" id="pdArt" checked style="width:auto"> Also save the picture as card art when a picture gives exactly one card</label>
+<div class="row"><button class="p" onclick="pdAdd()">Add to decklist</button><button onclick="byId('mPD').close()">Close</button></div></dialog>
 <dialog id="mNet">
   <h4>Play Online (P2P Room)</h4>
   <div class="row" style="margin-bottom:8px">
@@ -490,40 +532,175 @@ body.flip .side.opp .z-Damage{--cw:64px;--ch:88px}
   </div>
 </dialog>
 
-<dialog id="mDbg">
-  <h4>Admin Debug &amp; Over Trigger Tester</h4>
-  <div id="dbgState" style="font-size:11.5px;color:var(--mu);margin-bottom:8px"></div>
-  <div style="font-size:11px;font-weight:700;color:var(--gold);margin-bottom:4px">Test All 8 Over Triggers (Top of Deck + Drive Check)</div>
-  <div class="row" style="margin-bottom:8px">
-    <button onclick="dbgOT('dragveda')">Dragveda</button>
-    <button onclick="dbgOT('gallmageheld')">Gallmageheld</button>
-    <button onclick="dbgOT('eldobreath')">Eldobreath</button>
-    <button onclick="dbgOT('amartinoa')">Amartinoa</button>
-    <button onclick="dbgOT('blessfavor')">Blessfavor</button>
-    <button onclick="dbgOT('olbaria')">Olbaria</button>
-    <button onclick="dbgOT('idosfaro')">Idosfaro</button>
-    <button onclick="dbgOT('valnout')">Valnout</button>
+<dialog id="mDbg" style="width:min(96vw,760px)">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
+    <h3 style="margin:0">Admin Debug Console (cloud)</h3>
+    <button style="padding:5px 10px;font-size:12px" onclick="byId('mDbg').close()">Close</button>
   </div>
-  <div style="font-size:11px;font-weight:700;color:var(--mu);margin-bottom:4px">Quick Match States</div>
-  <div class="row" style="margin-bottom:8px">
-    <button onclick="dbg('match')">Setup Bot Match</button>
-    <button onclick="dbg('dmg5')">My Dmg = 5</button>
-    <button onclick="dbg('dmg6')">My Dmg = 6 (Game Over)</button>
-    <button onclick="dbg('oppdmg5')">Opp Dmg = 5</button>
-    <button onclick="dbg('oppdmg6')">Opp Dmg = 6 (Win)</button>
-    <button onclick="dbg('crest')">Add Horizontal Crest</button>
-    <button onclick="announceTriggers()">Count Triggers</button>
-  </div>
-  <div style="font-size:11px;font-weight:700;color:var(--mu);margin-bottom:4px">More tests</div>
-  <div class="row" style="margin-bottom:8px">
-    <button onclick="dbg2('myfield')">Fill my field</button><button onclick="dbg2('botfield')">Fill bot field</button><button onclick="dbg2('hand5')">+5 hand</button>
-    <button onclick="dbg2('top:critical')">Top: critical</button><button onclick="dbg2('top:draw')">Top: draw</button><button onclick="dbg2('top:heal')">Top: heal</button><button onclick="dbg2('top:front')">Top: front</button><button onclick="dbg2('top:none')">Top: no trigger</button>
-    <button onclick="dbg2('botvg')">Bot VG attacks</button><button onclick="dbg2('botrg')">Bot RG attacks</button><button onclick="dbg2('mashiro')">Mashiro redirect test</button>
-    <button onclick="dbg2('sim_opp')">Sim online opp board</button><button onclick="dbg2('retire_test')">Retire opp RG</button>
-    <button onclick="dbg2('phase:2')">Phase: Ride</button><button onclick="dbg2('phase:3')">Phase: Main</button><button onclick="dbg2('phase:4')">Phase: Battle</button><button onclick="dbg2('clear')">Clear my board</button>
-  </div>
-  <div class="row">
-    <button onclick="byId('mDbg').close()">Close</button>
+  <div id="dbgState" style="background:#111522;border:1px solid var(--bd);border-radius:8px;padding:7px 10px;font-size:11.5px;color:#9ec0ff;margin-bottom:8px;line-height:1.4"></div>
+
+  <div style="max-height:62vh;overflow-y:auto;padding-right:4px;display:flex;flex-direction:column;gap:10px">
+    <div style="background:#121624;border:1px solid var(--bd);border-radius:10px;padding:8px">
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--gold);margin-bottom:6px">Over Triggers (top of deck + drive check)</div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px"><button onclick="dbgOT('dragveda')">Dragveda</button><button onclick="dbgOT('gallmageheld')">Gallmageheld</button><button onclick="dbgOT('eldobreath')">Eldobreath</button><button onclick="dbgOT('amartinoa')">Amartinoa</button><button onclick="dbgOT('blessfavor')">Blessfavor</button><button onclick="dbgOT('olbaria')">Olbaria</button><button onclick="dbgOT('idosfaro')">Idosfaro</button><button onclick="dbgOT('valnout')">Valnout</button><button onclick="announceTriggers()">Count triggers</button></div>
+    </div>
+
+
+    <!-- 1. Match Setup, Turn Flow & View Modes -->
+    <div style="background:#121624;border:1px solid var(--bd);border-radius:10px;padding:8px">
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--mu);margin-bottom:6px">1. Match Setup, Turn Order &amp; View Modes</div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px">
+        <button class="p" onclick="dbgV3('match')">Bot Match (You 1st)</button>
+        <button class="p" onclick="dbgV3('match_bot1st')">Bot Match (Bot 1st)</button>
+        <button onclick="dbgV3('solo')">Solo Sandbox Game</button>
+        <button onclick="dbgV3('sim_opp')">Sim Online Opp Board</button>
+        <button onclick="dbgV3('opp_end')">Sim Opp Ends Turn</button>
+        <button onclick="dbgV3('t1_first')">T1 (1st Player Rules)</button>
+        <button onclick="dbgV3('g0_tech')">2nd Player G0 Tech Draw</button>
+        <button onclick="dbgV3('phase:0')">Stand</button>
+        <button onclick="dbgV3('phase:1')">Draw</button>
+        <button onclick="dbgV3('phase:2')">Ride</button>
+        <button onclick="dbgV3('phase:3')">Main</button>
+        <button onclick="dbgV3('phase:4')">Battle</button>
+        <button onclick="dbgV3('phase:5')">End</button>
+        <button onclick="dbgV3('flip')">Flip View</button>
+        <button onclick="dbgV3('lang')">EN / JP</button>
+        <button onclick="dbgV3('hide_opp')">Hide/Show Opp</button>
+      </div>
+    </div>
+
+    <!-- 2. Ride, Persona Ride, Crest & G-Zone -->
+    <div style="background:#121624;border:1px solid var(--bd);border-radius:10px;padding:8px">
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--mu);margin-bottom:6px">2. Ride, Persona Ride, Crest &amp; G-Zone</div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px">
+        <button class="p" onclick="dbgV3('full_deck')">Load Full Feature Deck</button>
+        <button onclick="dbgV3('ride_test')">Setup Ride Deck + Open Ride</button>
+        <button onclick="dbgV3('persona_test')">Setup &amp; Open Persona Ride</button>
+        <button onclick="dbgV3('ride_from_test')">Setup &amp; Open Ride From...</button>
+        <button onclick="dbgV3('g_crest')">Populate G-Zone &amp; Crest</button>
+      </div>
+    </div>
+
+    <!-- 3. Combat, Mashiro Kurata, Retire, Boost & Sweep -->
+    <div style="background:#121624;border:1px solid var(--bd);border-radius:10px;padding:8px">
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--mu);margin-bottom:6px">3. Combat, Mashiro Redirect, Retire, Boost &amp; Sweep</div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px">
+        <button class="p" onclick="dbgV3('mashiro')">Mashiro Redirect (Bot RG Atk)</button>
+        <button class="p" onclick="dbgV3('mashiro_pvp')">Mashiro Redirect (PvP RG Atk)</button>
+        <button onclick="dbgV3('mashiro_vg')">Mashiro vs VG Atk (No Prompt)</button>
+        <button onclick="dbgV3('retire_test')">Retire Opp RG (Open Picker)</button>
+        <button onclick="dbgV3('opp_retire_unit')">Opp Retires My RG1 (Unit)</button>
+        <button onclick="dbgV3('opp_retire_tok')">Opp Retires RG1 (Token+Marker)</button>
+        <button onclick="dbgV3('boost_ready')">Boost + Attack Ready</button>
+        <button onclick="dbgV3('sweep')">Attack-All-Front (Sweep) Ready</button>
+        <button onclick="dbgV3('g4_triple')">G4 Triple Drive + Extra Crit</button>
+      </div>
+    </div>
+
+    <!-- 4. Guard, Sentinels (PG), Intercept & Conditional Shield -->
+    <div style="background:#121624;border:1px solid var(--bd);border-radius:10px;padding:8px">
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--mu);margin-bottom:6px">4. Guard, Sentinels (PG), Intercept &amp; Conditional Shield</div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px">
+        <button class="p" onclick="dbgV3('botvg')">Bot VG Attacks You</button>
+        <button class="p" onclick="dbgV3('botrg')">Bot RG Attacks You</button>
+        <button onclick="dbgV3('pvp_atk_you')">Sim PvP Attack on You</button>
+        <button onclick="dbgV3('pvp_res_hit')">Sim PvP Result: HIT (2 Dmg)</button>
+        <button onclick="dbgV3('pvp_res_guard')">Sim PvP Result: GUARDED</button>
+        <button onclick="dbgV3('pg')">+Sentinel (2+ Hand Discard)</button>
+        <button onclick="dbgV3('pg_nodisc')">Sentinel Only (1-Card Hand)</button>
+        <button onclick="dbgV3('cond_sh')">+Conditional Shield (+10k Skill)</button>
+        <button onclick="dbgV3('intercept')">+Front &amp; Back-Row Interceptors</button>
+        <button onclick="dbgV3('tok_intercept')">+G2 Token in RG2 (Intercept-&gt;Order)</button>
+      </div>
+    </div>
+
+    <!-- 5. Triggers, Heal Choice & Damage / Win-Loss -->
+    <div style="background:#121624;border:1px solid var(--bd);border-radius:10px;padding:8px">
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--mu);margin-bottom:6px">5. Triggers, Heal Target Choice &amp; Damage / Win-Loss</div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px">
+        <button onclick="dbgV3('top:critical')">Top: Critical</button>
+        <button onclick="dbgV3('top:draw')">Top: Draw</button>
+        <button onclick="dbgV3('top:heal')">Top: Heal</button>
+        <button onclick="dbgV3('top:front')">Top: Front</button>
+        <button onclick="dbgV3('top:over')">Top: Over</button>
+        <button onclick="dbgV3('top:none')">Top: No Trigger</button>
+        <button onclick="dbgV3('do_drive')">Drive Check Now</button>
+        <button onclick="dbgV3('do_dmg')">Damage Check Now</button>
+        <button class="p" onclick="dbgV3('heal_choice')">Heal Choice Popup (2 FD Dmg)</button>
+        <button onclick="dbgV3('fddmg')">+1 Face-Down Damage</button>
+        <button onclick="dbgV3('dmg:5')">My Damage: 5</button>
+        <button onclick="dbgV3('dmg:6')">My Damage: 6 (LOSE)</button>
+        <button onclick="dbgV3('dmg6_safe')">My Damage: 6 (6th=Heal SAFE)</button>
+        <button onclick="dbgV3('bdmg:5')">Bot Damage: 5</button>
+        <button onclick="dbgV3('bdmg:6')">Bot Damage: 6 (WIN)</button>
+        <button onclick="dbgV3('deckout')">Deck Out (1 Card Left)</button>
+      </div>
+    </div>
+
+    <!-- 6. Markers, Tokens, Zones & Resources -->
+    <div style="background:#121624;border:1px solid var(--bd);border-radius:10px;padding:8px">
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--mu);margin-bottom:6px">6. Markers, Tokens, All Zones &amp; Resources</div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px">
+        <button onclick="dbgV3('marker_tok')">+Marker &amp; Token in Order</button>
+        <button onclick="dbgV3('attach_mk')">Attach Marker on Occupied RG1</button>
+        <button onclick="dbgV3('all_zones')">Populate ALL Board Zones</button>
+        <button onclick="dbgV3('myfield')">Fill My Field</button>
+        <button onclick="dbgV3('botfield')">Fill Bot Field</button>
+        <button onclick="dbgV3('hand5')">+5 Cards to Hand</button>
+        <button onclick="dbgV3('look5')">Open Look Top 5</button>
+        <button onclick="dbgV3('energy')">Energy 10 + CC All</button>
+        <button onclick="dbgV3('clear')">Clear My Board</button>
+        <button onclick="dbgV3('clear_bot')">Clear Bot Board</button>
+      </div>
+    </div>
+
+    <!-- 7. Chat, Friend Direct Message & Win Rate Stats -->
+    <div style="background:#121624;border:1px solid var(--bd);border-radius:10px;padding:8px">
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--mu);margin-bottom:6px">7. Room Chat, Friend Direct Chat &amp; Account Win-Rate</div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px">
+        <button onclick="dbgV3('sim_chat')">Sim Incoming Room Chat</button>
+        <button class="p" onclick="dbgV3('sim_fchat')">Sim Friend DM &amp; Open Chat</button>
+        <button onclick="dbgV3('wr_online_win')">WinRate: +1 Online Win</button>
+        <button onclick="dbgV3('wr_bot_win')">WinRate: +1 Bot Win</button>
+        <button onclick="dbgV3('wr_loss')">WinRate: +1 Loss</button>
+        <button onclick="dbgV3('wr_reset')">Reset My WinRate Stats</button>
+      </div>
+    </div>
+
+    <!-- 8. Custom Card / Marker / Token Spawner -->
+    <div style="background:#121624;border:1px solid var(--bd);border-radius:10px;padding:8px">
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--mu);margin-bottom:6px">8. Custom Card / Marker / Token Spawner</div>
+      <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:6px;margin-bottom:6px">
+        <input id="dbgCn" placeholder="Name (e.g. Custom Unit)" style="font-family:system-ui;padding:6px">
+        <input id="dbgCg" placeholder="Stats (e.g. G3 13000 Twin / S15000 Crit)" style="font-family:system-ui;padding:6px">
+      </div>
+      <div style="display:grid;grid-template-columns:1.2fr .8fr .8fr auto;gap:6px;align-items:center">
+        <input id="dbgCe" placeholder="Skill text (e.g. [AUTO] Shield +10000)" style="font-family:system-ui;padding:6px">
+        <select id="dbgCk" style="padding:6px">
+          <option value="">Unit / Card</option>
+          <option value="marker">Marker</option>
+          <option value="token">Token</option>
+        </select>
+        <select id="dbgCz" style="padding:6px">
+          <option value="Hand">Hand</option>
+          <option value="DeckTop">Deck Top</option>
+          <option value="VG">VG</option>
+          <option value="RG1">RG1 (FL)</option>
+          <option value="RG2">RG2 (FR)</option>
+          <option value="RG3">RG3 (BL)</option>
+          <option value="RG4">RG4 (BC)</option>
+          <option value="RG5">RG5 (BR)</option>
+          <option value="Order">Order</option>
+          <option value="Damage">Damage</option>
+          <option value="Soul">Soul</option>
+          <option value="Drop">Drop</option>
+          <option value="Bind">Bind</option>
+          <option value="Crest">Crest</option>
+        </select>
+        <button class="p" style="padding:7px 11px;font-size:12px" onclick="dbgSpawn()">Spawn</button>
+      </div>
+    </div>
+
   </div>
 </dialog>
 
@@ -1174,27 +1351,22 @@ function side(st,mine,title){
   }
   h.append(sp1,sp2);s.append(h);
 
-  const top=document.createElement('div');top.className='mat-top';
-  const tl=document.createElement('div');tl.className='mat-top-left';
-  tl.append(zoneEl(st,'Crest',mine),zoneEl(st,'Order',mine),zoneEl(st,'Bind',mine));
-  const tc=zoneEl(st,'Guard',mine);
-  const tr=document.createElement('div');tr.className='mat-top-right';
-  tr.append(zoneEl(st,'Trig',mine));
-  const trSub=document.createElement('div');trSub.className='mat-tr-sub';
-  trSub.append(zoneEl(st,'G',mine),zoneEl(st,'Gift',mine));
-  tr.append(trSub);
-  top.append(tl,tc,tr);
-  s.append(top);
-
-  const main=document.createElement('div');main.className='mat-main';
-  const leftCol=document.createElement('div');leftCol.className='mat-col';
-  leftCol.append(zoneEl(st,'Damage',mine),zoneEl(st,'Ride',mine));
+  const mat=document.createElement('div');mat.className='mat3';
+  const L=document.createElement('div');L.className='mc-l';
+  const ogc=document.createElement('div');ogc.className='ogc';
+  ogc.append(zoneEl(st,'Order',mine),zoneEl(st,'G',mine),zoneEl(st,'Crest',mine));
+  L.append(ogc,zoneEl(st,'Damage',mine));
+  const C=document.createElement('div');C.className='mc-c';
   const field=document.createElement('div');field.className='field';
   FIELD.forEach(z=>field.append(zoneEl(st,z,mine)));
-  const rightCol=document.createElement('div');rightCol.className='mat-col';
-  rightCol.append(zoneEl(st,'Deck',mine),zoneEl(st,'Drop',mine));
-  main.append(leftCol,field,rightCol);
-  s.append(main);
+  C.append(zoneEl(st,'Guard',mine),field);
+  const Rr=document.createElement('div');Rr.className='mc-r';
+  const trg=document.createElement('div');trg.className='trg2';
+  trg.append(zoneEl(st,'Trig',mine),zoneEl(st,'Ride',mine));
+  Rr.append(zoneEl(st,'Bind',mine),trg,zoneEl(st,'Deck',mine),zoneEl(st,'Drop',mine));
+  mat.append(L,C,Rr);s.append(mat);
+  const ex=document.createElement('div');ex.className='mat-extra';
+  ex.append(zoneEl(st,'Gift',mine),zoneEl(st,'Reveal',mine));s.append(ex);
 
   if(mine){
     const hd=document.createElement('div');hd.className='hand';
@@ -2924,6 +3096,308 @@ function dbg2(a){
   else if(a==='clear'){FIELD.forEach(z=>S[z]=[]);S.Hand=[];S.Damage=[];S.Guard=[]}
   sync();
 }
+
+function closeDbg(){byId('mDbg').close()}
+function ensureSimOpp(){if(!OPP)OPP=makeSimOpp();return OPP}
+function updBotOrderUI(){}
+function nextAtk(){nextBotAtk()}
+function recordResult(w,m){try{recGame(w,m)}catch(e){}}
+function rideFrom(){openRideFrom()}
+function lookN(n){try{doLook(n)}catch(e){status('Use the Look top button.')}}
+function openFc(){status('Friend chat: open Account to chat.')}
+function gotFc(f,t){status('Message from '+f+': '+t)}
+function hideB(){closeBat()}
+
+const FULL_TEST_DECK=`Ride Deck
+1 Starter Vanguard | G0 6000
+1 Ride Grade 1 | G1 8000
+1 Ride Grade 2 | G2 10000
+1 Incomplete Metamorphosis, Mashiro Kurata | G3 13000 Twin
+1 Energy Generator | Crest
+
+G Zone
+G: 1 Harmonics Messiah | G4 15000 Triple
+G: 1 Chronodragon Nextage | G4 15000 Triple
+
+Main Deck
+4 Mashiro Kurata | G3 13000 | [AUTO] Discard from hand when rear-guard is attacked to redirect attack
+4 Sweep Dragon | G3 13000 Twin | [AUTO] Attacks all front-row rear-guards
+4 Sentinel Guardian | G1 6000 Sentinel | [CONT] Sentinel (Perfect Guard)
+4 Shield Booster | G1 7000 S5000 | [AUTO](GC): Shield +10000
+4 Front-Row Interceptor | G2 9000 S5000 | [CONT] Intercept
+4 Back-Row Interceptor | G2 9000 S5000 | [CONT] Intercept from back row
+4 Critical Trigger | G0 5000 S15000 Crit
+4 Draw Trigger | G0 5000 S5000 Draw
+4 Heal Trigger | G0 5000 S15000 Heal
+3 Front Trigger | G0 5000 S15000 Front
+1 Over Trigger | G0 5000 S50000 Over
+10 Support Rear-guard | G1 8000 S5000`;
+function dbgV3(a){
+  if(!ACCT||!ACCT.admin)return;
+  const closeDbg=()=>{if(byId('mDbg').open)byId('mDbg').close()};
+
+  if(a==='match'){
+    botFirstPref='me';updBotOrderUI();
+    byId('dl').value=FULL_TEST_DECK;startGame();botStart();closeDbg();return;
+  }
+  if(a==='match_bot1st'){
+    botFirstPref='bot';updBotOrderUI();
+    byId('dl').value=FULL_TEST_DECK;startGame();botStart();closeDbg();return;
+  }
+  if(a==='solo'){
+    BOT=null;OPP=null;
+    byId('dl').value=FULL_TEST_DECK;startGame();closeDbg();return;
+  }
+  if(a==='sim_opp'){
+    BOT=null;OPP=makeSimOpp();
+    status('Simulated online opponent board loaded (view zones, Retire opp RG, Flip view).');
+  }else if(a==='opp_end'){
+    onOppEndTurn(turn||1);
+  }else if(a==='t1_first'){
+    turn=1;first=true;myTurn=true;pi=1;phUI();
+    status('Set to Turn 1 (1st player): Draw & Battle restricted.');
+  }else if(a==='g0_tech'){
+    first=false;g0Drawn=false;
+    if(!S.Deck.length)S.Deck.push(T('Tech Draw 1','G1 8000'),T('Tech Draw 2','G0 5000'));
+    doSecondPlayerOpeningDraws();
+  }else if(a.startsWith('phase:')){
+    if(turn===0)turn=2;
+    if(first===null)first=false;
+    myTurn=true;pi=+a.slice(6);phUI();
+  }else if(a==='flip'){
+    toggleFlip();
+  }else if(a==='lang'){
+    JP=!JP;
+  }else if(a==='hide_opp'){
+    byId('opp').hidden=!byId('opp').hidden;
+  }else if(a==='full_deck'){
+    byId('dl').value=FULL_TEST_DECK;byId('dn').value='Admin Full Test Deck';
+    closeDbg();byId('mDeck').showModal();return;
+  }else if(a==='ride_test'){
+    S.VG=[T('Starter Vanguard','G0 6000')];
+    S.Ride=[T('Ride Grade 1','G1 8000'),T('Ride Grade 2','G2 10000'),T('Ride Grade 3','G3 13000 Twin')];
+    if(!S.Hand.length)S.Hand.push(T('Discard Fodder','G1 7000 S5000'));
+    turn=2;first=false;pi=2;phUI();sync();closeDbg();rideNow();return;
+  }else if(a==='persona_test'){
+    S.VG=[T('Persona Vanguard','G3 13000 Twin')];
+    S.Ride=[T('Persona Vanguard','G3 13000 Twin')];
+    S.RG1=[T('Front RG 1','G2 10000 S5000')];S.RG2=[T('Front RG 2','G2 9000 S5000')];
+    turn=3;first=true;pi=2;phUI();sync();closeDbg();personaRide();return;
+  }else if(a==='ride_from_test'){
+    S.VG=[T('Current Vanguard','G2 10000')];
+    S.Soul.push(T('Soul G3','G3 13000 Twin'));
+    S.Drop.push(T('Drop G3','G3 13000 Twin'));
+    S.Bind.push(T('Bind G3','G3 13000 Twin'));
+    S.Hand.push(T('Hand G3','G3 13000 Twin'));
+    sync();closeDbg();rideFrom('Soul');return;
+  }else if(a==='g_crest'){
+    S.G=[T('Harmonics Messiah','G4 15000 Triple'),T('Chronodragon Nextage','G4 15000 Triple')];
+    S.Crest=[T('Energy Generator','Crest')];
+  }else if(a==='mashiro'||a==='mashiro_vg'){
+    if(!BOT){byId('dl').value=DEFBOT;botStart()}
+    S.VG=[T('Incomplete Metamorphosis, Mashiro Kurata','G3 13000 Twin')];
+    S.RG1=[T('Test Unit 1','G1 8000 S5000')];S.RG2=[T('Test Unit 2','G1 9000 S5000')];
+    S.Hand.push(T('Mashiro Kurata','G3 9000'),T('Mashiro Kurata','G3 9000'));
+    BOT.VG=[T('Bot Test Vanguard','G3 13000')];BOT.RG1=[T('Bot Unit 1','G1 8000')];
+    MASH=false;
+    const z=a==='mashiro'?'RG1':'VG';
+    atkQ=[{z,p:z==='VG'?13000:9000,n:BOT[z][0].n}];myTurn=false;
+    closeDbg();render();nextAtk();return;
+  }else if(a==='mashiro_pvp'){
+    BOT=null;OPP=makeSimOpp();
+    S.VG=[T('Incomplete Metamorphosis, Mashiro Kurata','G3 13000 Twin')];
+    S.RG1=[T('Test Unit 1','G1 8000 S5000')];S.RG2=[T('Test Unit 2','G1 9000 S5000')];
+    S.Hand.push(T('Mashiro Kurata','G3 9000'));
+    MASH=false;
+    closeDbg();onPvpAtk({z:'RG1',tz:'VG',p:12000,crit:1,drives:0,name:'Opp Front Left',isVG:false});return;
+  }else if(a==='retire_test'){
+    ensureSimOpp();
+    if(!OPP.RG1.length)OPP.RG1=[T('Target Front RG','G2 10000')];
+    if(!OPP.RG3.length)OPP.RG3=[T('Target Back RG','G1 8000')];
+    sync();closeDbg();retireOpp();return;
+  }else if(a==='opp_retire_unit'){
+    S.RG1=[T('My Front Unit','G2 10000 S5000')];
+    onOppRetire('RG1');
+  }else if(a==='opp_retire_tok'){
+    S.RG1=[T('Plant Token','G0 5000','','token')];
+    S.Markers.RG1=[T('Imaginary Gift: Force','Power +10000','','marker')];
+    onOppRetire('RG1');
+  }else if(a==='boost_ready'){
+    S.VG=[T('Boosted Vanguard','G3 13000 Twin')];
+    S.RG4=[T('Center Booster','G1 8000')];
+    S.RG1=[T('Left Attacker','G2 10000')];
+    S.RG3=[T('Left Booster','G1 8000')];
+    S.RG2=[T('Right Attacker','G2 10000')];
+    S.RG5=[T('Right Booster','G1 8000')];
+    if(BOT&&!BOT.VG.length)BOT.VG=[T('Bot Vanguard','G3 13000')];
+    turn=3;first=true;pi=4;phUI();
+    status('Field ready for Boost + Attack! Tap VG, RG1, or RG2 and click Attack.');
+  }else if(a==='sweep'){
+    if(!BOT){byId('dl').value=DEFBOT;botStart()}
+    const sw=T('Sweep Vanguard','G3 13000 Twin');sw.sw=true;S.VG=[sw];
+    S.RG4=[T('Center Booster','G1 8000')];
+    BOT.VG=[T('Bot Test Vanguard','G3 13000')];BOT.RG1=[T('Bot Front 1','G1 8000')];BOT.RG2=[T('Bot Front 2','G2 9000')];
+    turn=3;first=false;pi=4;phUI();
+    status('Sweep VG ready! Tap VG -> Attack bot -> Boost -> sweeps RG1 & RG2.');
+  }else if(a==='g4_triple'){
+    const g4=T('Harmonics Messiah','G4 15000 Triple');g4.cr=1;g4.p=10000;
+    S.VG=[g4];
+  }else if(a==='botvg'||a==='botrg'){
+    if(!BOT){byId('dl').value=DEFBOT;botStart()}
+    if(!BOT.VG.length)BOT.VG=[T('Bot Test Vanguard','G3 13000')];
+    if(!BOT.RG1.length)BOT.RG1=[T('Bot Unit 1','G1 8000')];
+    if(!S.VG.length)S.VG=[T('Test Vanguard','G3 13000')];
+    const z=a==='botvg'?'VG':'RG1';
+    atkQ=[{z,p:a==='botvg'?13000:9000,n:BOT[z][0].n}];myTurn=false;
+    closeDbg();nextAtk();return;
+  }else if(a==='pvp_atk_you'){
+    BOT=null;OPP=makeSimOpp();
+    if(!S.VG.length)S.VG=[T('Test Vanguard','G3 13000')];
+    closeDbg();onPvpAtk({z:'VG',tz:'VG',p:18000,crit:2,drives:2,name:'Opp Vanguard',isVG:true});return;
+  }else if(a==='pvp_res_hit'){
+    if(!S.VG.length)S.VG=[T('Test Vanguard','G3 13000')];
+    if(S.Deck.length<3)S.Deck.push(T('Top Crit','G0 5000 S15000 Crit'),T('Top Heal','G0 5000 S15000 Heal'));
+    closeDbg();onPvpResult({p:23000,crit:2,sh:0,pg:false,tz:'VG',name:'Opp Vanguard'});return;
+  }else if(a==='pvp_res_guard'){
+    closeDbg();onPvpResult({p:18000,crit:1,sh:10000,pg:false,tz:'VG',name:'Opp Vanguard'});return;
+  }else if(a==='pg'){
+    S.Hand.push(T('Test Sentinel','G1 6000 Sentinel'),T('Discard Card 1','G1 7000 S5000'),T('Discard Card 2','G2 9000 S5000'));
+  }else if(a==='pg_nodisc'){
+    S.Hand=[T('Solo Sentinel (No Discard)','G1 6000 Sentinel')];
+  }else if(a==='cond_sh'){
+    S.Hand.push(T('Conditional Shielder','G1 7000 S5000','[AUTO](GC): Shield +10000'));
+  }else if(a==='intercept'){
+    S.RG1=[T('Front Interceptor','G2 9000 S5000')];
+    S.RG3=[T('Back-Row Interceptor','G2 9000 S5000','[CONT] Can intercept from back row')];
+  }else if(a==='tok_intercept'){
+    S.RG2=[T('Guard Token','G2 8000 S5000','','token')];
+  }else if(a.startsWith('top:')){
+    const t=a.slice(4);
+    const card=t==='none'?T('Vanilla Unit','G2 10000 S5000'):T('Test '+t,'G0 5000 S15000 '+t);
+    S.Deck.push(card);
+    if(BOT)BOT.Deck.push(t==='none'?T('Bot Vanilla','G2 10000 S5000'):T('Bot '+t,'G0 5000 S15000 '+t));
+  }else if(a==='do_drive'){
+    closeDbg();drive();return;
+  }else if(a==='do_dmg'){
+    closeDbg();dmg();return;
+  }else if(a==='heal_choice'){
+    if(!BOT)ensureSimOpp();
+    const oppD=BOT?BOT.Damage:OPP.Damage;
+    while(oppD.length>2)oppD.pop();
+    S.Damage=[];
+    for(let i=0;i<4;i++){const c=T('Dmg '+(i+1),'G0 5000');if(i<2)c.fd=true;S.Damage.push(c)}
+    S.Deck.push(T('Test Heal Trigger','G0 5000 S15000 Heal'));
+    closeDbg();
+    (async()=>{
+      const d=S.Deck.pop();d.nw=true;S.Trig.push(d);sync();
+      const hMsg=await resolveHealTrigger('me',getOppDamageCount());
+      const q=await askTrig(d,'VG','Damage check (Heal test)');
+      giveTrig(d,q.pt,q.ct,null);
+      S.Trig.splice(S.Trig.indexOf(d),1);S.Damage.push(d);sync();
+      banner('Heal Test Complete! '+hMsg,[['OK',hideB]],[d]);
+    })();
+    return;
+  }else if(a==='fddmg'){
+    const c=T('FD Dmg '+(S.Damage.length+1),'G0 5000');c.fd=true;S.Damage.push(c);
+  }else if(a.startsWith('dmg:')){
+    S.Damage=[];for(let i=0;i<+a.slice(4);i++)S.Damage.push(T('Dmg '+(i+1),'G0 5000'));GAMEOVER=false;
+  }else if(a==='dmg6_safe'){
+    S.Damage=[];
+    for(let i=0;i<5;i++)S.Damage.push(T('Dmg '+(i+1),'G0 5000'));
+    S.Damage.push(T('6th Heal Trigger','G0 5000 S15000 Heal'));
+    GAMEOVER=false;
+    status('6 damage with Heal on 6th card: survived via lastSafe rule!');
+  }else if(a.startsWith('bdmg:')){
+    if(!BOT)ensureSimOpp();
+    const target=BOT?BOT:OPP;
+    target.Damage=[];for(let i=0;i<+a.slice(5);i++)target.Damage.push(T('Opp Dmg '+(i+1),'G0 5000'));GAMEOVER=false;
+  }else if(a==='deckout'){
+    S.Deck=[T('Last Card in Deck','G1 8000 S5000')];
+    if(BOT)BOT.Deck=[T('Bot Last Card','G1 8000 S5000')];
+    status('Left 1 card in deck (next draw empties deck).');
+  }else if(a==='marker_tok'){
+    S.Order.push(T('Imaginary Gift: Force','Power +10000','','marker'),T('Plant Token','G0 5000','','token'));
+  }else if(a==='attach_mk'){
+    if(!S.RG1.length)S.RG1=[T('Occupied RG1 Unit','G2 10000 S5000')];
+    S.Markers.RG1.push(T('Imaginary Gift: Force','Power +10000','','marker'));
+  }else if(a==='all_zones'){
+    S.VG=[T('Main Vanguard','G3 13000 Twin')];
+    ['RG1','RG2','RG3','RG4','RG5'].forEach((k,i)=>S[k]=[T('Field Unit '+(i+1),'G2 9000 S5000')]);
+    S.Markers.RG1=[T('Force Marker','Power +10000','','marker')];
+    S.Soul=[T('Soul G2','G2 10000'),T('Soul G1','G1 8000')];
+    S.Drop=[T('Drop Card 1','G1 7000'),T('Drop Card 2','G0 5000')];
+    S.Bind=[T('Bound Card 1','G2 9000'),T('Bound Card 2','G1 8000')];
+    S.Damage=[T('Damage 1','G0 5000'),Object.assign(T('Damage 2 (FD)','G1 8000'),{fd:true})];
+    S.Reveal=[T('Revealed Card','G3 13000')];
+    S.Order=[T('Blitz Order','G1 S15000'),T('Plant Token','G0 5000','','token')];
+    S.G=[T('G-Unit Stride','G4 15000 Triple')];
+    S.Crest=[T('Energy Generator','Crest')];
+    S.Hand=[T('Hand Sentinel','G1 6000 Sentinel'),T('Hand Crit','G0 5000 S15000 Crit'),T('Hand G2','G2 10000 S5000')];
+  }else if(a==='myfield'){
+    S.VG=[T('Test Vanguard','G3 13000 Twin')];['RG1','RG2','RG3','RG4','RG5'].forEach((k,i)=>S[k]=[T('Test Unit '+(i+1),'G1 8000 S5000')]);
+  }else if(a==='botfield'){
+    const tgt=BOT||ensureSimOpp();
+    tgt.VG=[T('Bot Test Vanguard','G3 13000')];['RG1','RG2','RG3','RG4','RG5'].forEach((k,i)=>tgt[k]=[T('Bot Unit '+(i+1),'G1 8000 S5000')]);
+  }else if(a==='hand5'){
+    for(let i=0;i<5;i++)S.Hand.push(T('Test Card '+(i+1),'G1 7000 S5000'));
+  }else if(a==='look5'){
+    if(S.Deck.length<5)for(let i=0;i<5;i++)S.Deck.push(T('Top Card '+(i+1),'G1 8000 S5000'));
+    closeDbg();byId('mLook').showModal();lookN(5);return;
+  }else if(a==='energy'){
+    ENERGY=10;S.Damage.forEach(c=>c.fd=false);
+  }else if(a==='clear'){
+    FIELD.forEach(z=>{S[z]=[];S.Markers[z]=[]});S.Hand=[];S.Damage=[];S.Guard=[];S.Order=[];S.Bind=[];S.Reveal=[];S.Crest=[];S.G=[];GAMEOVER=false;
+  }else if(a==='clear_bot'){
+    const tgt=BOT||OPP;
+    if(tgt)FIELD.forEach(z=>{tgt[z]=[];if(tgt.Markers)tgt.Markers[z]=[]});
+  }else if(a==='sim_chat'){
+    addFeed('opp','Good game! Testing room chat & unread badge.');
+    logs.push('Opp: Good game! Testing room chat & unread badge.');
+  }else if(a==='sim_fchat'){
+    closeDbg();gotFc('TestFriend','Hey! Want to play a Vanguard match?');openFc('TestFriend');return;
+  }else if(a==='wr_online_win'){
+    recordResult(true,'pvp');status('Recorded +1 Online Win in Account stats.');
+  }else if(a==='wr_bot_win'){
+    recordResult(true,'bot');status('Recorded +1 Bot Win in Account stats.');
+  }else if(a==='wr_loss'){
+    recordResult(false,'pvp');status('Recorded +1 Loss in Account stats.');
+  }else if(a==='wr_reset'){
+    const d=udata();d.stats={g:0,w:0,bg:0,bw:0,pg:0,pw:0};usave(d);status('Reset Account win-rate stats to 0.');
+  }
+
+  closeDbg();sync();render();
+}
+
+/* ===== Deck list from pictures (OCR in the browser) ===== */
+let TESS=null,PD=[];
+function loadTess(){return TESS||(TESS=new Promise((res,rej)=>{if(window.Tesseract)return res(window.Tesseract);const t=document.createElement('script');t.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';t.onload=()=>res(window.Tesseract);t.onerror=()=>{TESS=null;rej(new Error('offline'))};document.head.append(t)}))}
+function pdOpen(){byId('pdRows').innerHTML='';byId('pdMsg').textContent='';PD=[];byId('mPD').showModal()}
+function pdThumb(f){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,260/im.height),cv=document.createElement('canvas');cv.width=im.width*k;cv.height=im.height*k;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);res(cv.toDataURL('image/jpeg',.7))};im.onerror=()=>res('');im.src=r.result};r.readAsDataURL(f)})}
+function pdCands(txt){const L=txt.split('\n').map(l=>l.replace(/[^A-Za-z0-9,'\-: ]/g,' ').replace(/\s+/g,' ').trim()).filter(l=>l.length>=4&&l.length<=50&&/[A-Za-z]{3,}/.test(l));
+const sc=l=>{const a=(l.match(/[A-Za-z]/g)||[]).length;return a/l.length+(l.includes(',')?.5:0)+Math.min(a,30)/100};
+const seen=new Set();return L.filter(l=>{const k=l.toLowerCase();if(seen.has(k))return false;seen.add(k);return true}).sort((x,y)=>sc(y)-sc(x)).slice(0,8)}
+async function pdLoad(inp){const fs=[...inp.files];if(!fs.length)return;const msg=byId('pdMsg'),rows=byId('pdRows');rows.innerHTML='';PD=[];
+let T;try{msg.textContent='Loading the text reader...';T=await loadTess()}catch(e){msg.textContent='Could not load the text reader (you need internet). You can still type card names yourself.'}
+for(let n=0;n<fs.length;n++){const f=fs[n];msg.textContent='Reading picture '+(n+1)+' of '+fs.length+'...';const th=await pdThumb(f);let c=[];
+if(T){try{const r=await T.recognize(f,'eng');c=pdCands(r.data.text||'')}catch(e){}}
+if(!c.length)c=[''];
+const g=document.createElement('div');g.style.cssText='border-bottom:1px solid var(--bd);padding:6px 0';
+const im=document.createElement('img');im.src=th;im.style.cssText='height:90px;border-radius:6px;float:left;margin-right:8px';g.append(im);
+const grp={th,rows:[]};
+c.forEach((name,i)=>{const r=document.createElement('div');r.style.cssText='display:flex;gap:4px;align-items:center;margin-bottom:4px;flex-wrap:wrap';
+const ck=document.createElement('input');ck.type='checkbox';ck.checked=(i===0||c.length>1&&false);ck.style.width='auto';
+const nm=document.createElement('input');nm.value=name;nm.placeholder='Card name';nm.style.cssText='flex:1;min-width:140px;font-family:system-ui';
+const ct=document.createElement('input');ct.type='number';ct.min=1;ct.max=50;ct.value=1;ct.style.cssText='width:56px;font-family:system-ui';
+const zn=document.createElement('select');[['','Main'],['R:','Ride'],['G:','G zone']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;zn.append(o)});
+r.append(ck,nm,ct,zn);g.append(r);grp.rows.push({ck,nm,ct,zn})});
+const cl=document.createElement('div');cl.style.clear='both';g.append(cl);rows.append(g);PD.push(grp)}
+msg.textContent='Tick the cards to add, fix any wrong names, set counts, then tap Add to decklist.'}
+function pdAdd(){const out=[];let art=byId('pdArt').checked;
+PD.forEach(g=>{const sel=g.rows.filter(r=>r.ck.checked&&r.nm.value.trim());
+sel.forEach(r=>{const nm=r.nm.value.trim();out.push((r.zn.value||'')+(+r.ct.value||1)+' '+nm);if(art&&sel.length===1&&g.th){PIC[nm]=g.th}});});
+if(!out.length){byId('pdMsg').textContent='Nothing ticked.';return}
+try{localStorage.setItem('vgpic',JSON.stringify(PIC))}catch(e){}
+const dl=byId('dl');dl.value=(dl.value.trim()?dl.value.trim()+'\n':'')+out.join('\n');byId('mPD').close();render();status('Added '+out.length+' card line(s) to the decklist.')}
 </script>
 </body>
 </html>
