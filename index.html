@@ -323,7 +323,7 @@ body.flip .side.opp .mc-r .z-Deck .c,body.flip .side.opp .mc-r .z-Drop .c{width:
     <div class="bsec">
       <div class="bsec-t"><span>Draw &amp; Deck Actions</span></div>
       <div class="bsec-btns">
-        <button class="p gp" onclick="draw()">Draw</button>
+        <button class="p gp" onclick="drawBtn()">Draw</button>
         <button class="gp" onclick="standDraw()">Stand+Draw</button>
         <button class="gp" onclick="openLookModal()">Look top</button>
         <button class="gp" onclick="shuf()">Shuffle</button>
@@ -431,6 +431,7 @@ body.flip .side.opp .mc-r .z-Deck .c,body.flip .side.opp .mc-r .z-Drop .c{width:
     <input id="ln" type="number" value="5" min="1" max="50" style="width:90px">
     <button class="p" onclick="doLook()">Reveal Top</button>
     <button onclick="revealLookToOpp()">Announce to Opp</button>
+    <button onclick="shufLook()">Shuffle</button>
     <button onclick="byId('mLook').close()">Close</button>
   </div>
   <div id="lw" style="display:flex;flex-direction:column;gap:8px"></div>
@@ -445,6 +446,7 @@ body.flip .side.opp .mc-r .z-Deck .c,body.flip .side.opp .mc-r .z-Drop .c{width:
   <input id="tn" placeholder="Name (e.g. Force I, Plant Token)" style="margin-bottom:6px;font-family:system-ui">
   <input id="ti" placeholder="Stats / Note (e.g. G0 5000)" style="margin-bottom:6px;font-family:system-ui">
   <input id="te" placeholder="Effect text (optional)" style="margin-bottom:6px;font-family:system-ui">
+  <div class="row" style="margin-bottom:6px"><button onclick="tokPreset('over')">Preset: Over Trigger (draw)</button><button onclick="tokPreset('zero')">Preset: Tech 0</button></div>
   <div class="row" style="margin-bottom:6px"><input type="file" id="tkPic" accept="image/*" style="flex:1"><button onclick="tokFill()">Fill from picture (AI)</button></div>
   <select id="tz" style="margin-bottom:8px">
     <option value="RG1">Front Left (RG1)</option>
@@ -547,7 +549,7 @@ body.flip .side.opp .mc-r .z-Deck .c,body.flip .side.opp .mc-r .z-Drop .c{width:
   <div style="max-height:62vh;overflow-y:auto;padding-right:4px;display:flex;flex-direction:column;gap:10px">
     <div style="background:#121624;border:1px solid var(--bd);border-radius:10px;padding:8px">
       <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--gold);margin-bottom:6px">Over Triggers (top of deck + drive check)</div>
-      <div style="display:flex;flex-wrap:wrap;gap:5px"><button onclick="dbgOT('dragveda')">Dragveda</button><button onclick="dbgOT('gallmageheld')">Gallmageheld</button><button onclick="dbgOT('eldobreath')">Eldobreath</button><button onclick="dbgOT('amartinoa')">Amartinoa</button><button onclick="dbgOT('blessfavor')">Blessfavor</button><button onclick="dbgOT('olbaria')">Olbaria</button><button onclick="dbgOT('idosfaro')">Idosfaro</button><button onclick="dbgOT('valnout')">Valnout</button><button onclick="announceTriggers()">Count triggers</button><button onclick="dbgBotSweep()">Bot sweep attack</button></div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px"><button onclick="dbgOT('dragveda')">Dragveda</button><button onclick="dbgOT('gallmageheld')">Gallmageheld</button><button onclick="dbgOT('eldobreath')">Eldobreath</button><button onclick="dbgOT('amartinoa')">Amartinoa</button><button onclick="dbgOT('blessfavor')">Blessfavor</button><button onclick="dbgOT('olbaria')">Olbaria</button><button onclick="dbgOT('idosfaro')">Idosfaro</button><button onclick="dbgOT('valnout')">Valnout</button><button onclick="announceTriggers()">Count triggers</button><button onclick="DBG_UNLOCK=!DBG_UNLOCK;status('Deck lock override: '+(DBG_UNLOCK?'ON':'OFF'))">Toggle deck lock</button><button onclick="dbgBotSweep()">Bot sweep attack</button></div>
     </div>
 
 
@@ -941,7 +943,7 @@ function startGame(){
   const t=byId('dl').value||ld()||SAMPLE_DECK;
   byId('dl').value=t;
   const d=parse(t);
-  GAMEOVER=false;GO_WINNER='';
+  GAMEOVER=false;DECKOUT_ME=false;DECKOUT_OPP=false;GO_WINNER='';
   BOT=null;OPP=null;OPPE=0;
   GALL_BUFF=false;AMAR_BUFF=false;OPP_GALL=false;OPP_AMAR=false;BOT_GALL=false;BOT_AMAR=false;
   AT=null;cur=null;atkQ=[];PVP_ATK=null;PVP_DEF=null;
@@ -1109,6 +1111,7 @@ function mv(from,i,to){
 function draw(){
   if(guardLock())return;
   if(S.Deck.length){const c=S.Deck.pop();c.nw=true;S.Hand.push(c);sync()}
+  else if(turn>0&&!GAMEOVER){DECKOUT_ME=true;checkOver()}
 }
 function standAll(){
   if(guardLock())return;
@@ -1130,7 +1133,7 @@ async function drive(){
   giveTrig(d,q.pt,q.ct,null);
   S.Trig.splice(S.Trig.indexOf(d),1);
   if(tr==='over'){
-    S.Removed.push(d);sync();
+    removeOver(S,d);sync();
     say('Manual drive check: '+d.n+' [OVER +100M, drew 1, removed].');
     await resolveOverDriveEffect(d,null);
   }else{
@@ -1146,7 +1149,7 @@ async function dmg(){
   if(tr==='over'){
     const q=await askTrig(d,'VG','Manual damage check');
     giveTrig(d,q.pt,q.ct,null); // Base Over effect only: draw 1 and give +100M.
-    S.Trig.splice(S.Trig.indexOf(d),1);S.Removed.push(d);
+    S.Trig.splice(S.Trig.indexOf(d),1);removeOver(S,d);
     say('Damage check: '+d.n+' [OVER +100M, drew 1, removed]. Additional Over effects do not activate on damage checks.');
   }else{
     S.Trig.splice(S.Trig.indexOf(d),1);S.Damage.push(d);
@@ -1400,8 +1403,12 @@ function resEl(){
   };
   B('Energy +1',()=>{ENERGY=Math.min(10,ENERGY+1);say('Energy charge: '+ENERGY);sync()});
   B('Energy -1',()=>{ENERGY=Math.max(0,ENERGY-1);say('Energy blast: '+ENERGY);sync()});
-  B('Counter blast',()=>{const c=[...S.Damage].reverse().find(x=>!x.fd);if(!c)return status('No face-up damage.');c.fd=true;say('Counter blast 1');sync()});
-  B('Counter charge',()=>{const c=[...S.Damage].reverse().find(x=>x.fd);if(!c)return status('No face-down damage.');c.fd=false;say('Counter charge 1');sync()});
+  B('Counter blast',async()=>{const u=S.Damage.filter(x=>!x.fd);if(!u.length)return status('No face-up damage.');let c=u[u.length-1];
+    if(u.length>=2){const ix=await askCardFromList('Counter Blast','Choose a face-up damage card to turn face down:',u,'Cancel');if(ix<0)return;c=u[ix]}
+    c.fd=true;say('Counter blast: '+c.n);sync()});
+  B('Counter charge',async()=>{const u=S.Damage.filter(x=>x.fd);if(!u.length)return status('No face-down damage.');let c=u[u.length-1];
+    if(u.length>=2){const ix=await askCardFromList('Counter Charge','Choose a face-down damage card to turn face up:',u.map(x=>({...x,fd:false})),'Cancel');if(ix<0)return;c=u[ix]}
+    c.fd=false;say('Counter charge: '+c.n);sync()});
   B('Soul blast',()=>{if(!S.Soul.length)return status('Soul is empty.');S.Drop.push(S.Soul.pop());say('Soul blast 1');sync()});
   B('Soul charge',()=>{if(!S.Deck.length)return;S.Soul.push(S.Deck.pop());say('Soul charge 1');sync()});
 
@@ -1628,6 +1635,8 @@ function setup(c){
     if(d.type==='pvp_guard')onPvpGuard(d);
     if(d.type==='pvp_result')onPvpResult(d);
     if(d.type==='retire')onOppRetire(d.z);
+    if(d.type==='deck_shuffled')onOppShuffled();
+    if(d.type==='deck_req')onDeckReq(d.act);
     if(d.m){
       logs.push('Opp: '+d.m);status('Opp: '+d.m);
       addFeed(d.chat?'opp':'sys',d.chat?d.m:('Opp: '+d.m));
@@ -2459,7 +2468,7 @@ async function onPvpGuard(g){
   closeBat();
   let msg=A.pg?'Opponent used Perfect Guard. ':('Opponent guarded for +'+fmtNum(A.sh)+'. ');
 
-  for(let k=0;k<A.drives&&S.Deck.length&&!GAMEOVER;k++){
+  for(let k=0;k<A.drives&&deckOkMe()&&!GAMEOVER;k++){
     const d=S.Deck.pop();d.nw=true;S.Trig.push(d);sync();
     const tr=(d.tr||'').toLowerCase();
     if(!tr){
@@ -2472,7 +2481,7 @@ async function onPvpGuard(g){
     const r=await askTrig(d,A.z,'Drive check ('+(k+1)+'/'+A.drives+')');
     giveTrig(d,r.pt,r.ct,A);
     if(tr==='over'){
-      S.Trig.splice(S.Trig.indexOf(d),1);S.Removed.push(d);sync();
+      S.Trig.splice(S.Trig.indexOf(d),1);removeOver(S,d);sync();
       msg+='Drive '+(k+1)+': '+d.n+' [OVER +100M, drew 1, removed]! ';
       msg+=await resolveOverDriveEffect(d,A);
     }else{
@@ -2510,13 +2519,13 @@ async function onPvpResult(res){
     sync();return;
   }
   let msg='HIT! Taking '+res.crit+' damage: ';
-  for(let k=0;k<res.crit&&S.Deck.length&&!GAMEOVER;k++){
+  for(let k=0;k<res.crit&&deckOkMe()&&!GAMEOVER;k++){
     const d=S.Deck.pop();d.nw=true;S.Trig.push(d);sync();
     const tr=(d.tr||'').toLowerCase();
     if(tr==='over'){
       const q=await askTrig(d,'VG','Damage check ('+(k+1)+'/'+res.crit+')');
       giveTrig(d,q.pt,q.ct,null); // Damage checks get the Over base effect, never its card-specific effect.
-      S.Trig.splice(S.Trig.indexOf(d),1);S.Removed.push(d);
+      S.Trig.splice(S.Trig.indexOf(d),1);removeOver(S,d);
       msg+=d.n+' [OVER +100M, drew 1, removed — no damage taken]! ';
     }else{
       S.Trig.splice(S.Trig.indexOf(d),1);S.Damage.push(d);
@@ -2547,7 +2556,7 @@ function botStart(){
   byId('mBot').close();
   if(!S.Deck.length&&!S.VG.length)startGame();
   const d=parse(byId('bd').value.trim()||DEFBOT);
-  GAMEOVER=false;GO_WINNER='';BOT_GALL=false;BOT_AMAR=false;GALL_BUFF=false;AMAR_BUFF=false;OPP_GALL=false;OPP_AMAR=false;
+  GAMEOVER=false;DECKOUT_ME=false;DECKOUT_OPP=false;GO_WINNER='';BOT_GALL=false;BOT_AMAR=false;GALL_BUFF=false;AMAR_BUFF=false;OPP_GALL=false;OPP_AMAR=false;
   const B=blank();
   B.Ride=d.Ride.sort((a,b)=>a.gr-b.gr);
   B.Deck=d.Deck;B.G=d.G;shuffle(B.Deck);
@@ -2636,14 +2645,14 @@ async function botRes(){
   const drives=getDrives(B[cur.z]&&B[cur.z][0],cur.z,'bot');
   let m='Bot '+cur.n+' ('+fmtNum(p)+'): ';
 
-  for(let k=0;k<drives&&B.Deck.length&&!GAMEOVER;k++){
+  for(let k=0;k<drives&&deckOkBot()&&!GAMEOVER;k++){
     const d=B.Deck.pop();B.Trig.push(d);
     const tr=(d.tr||'').toLowerCase();
     if(tr==='heal')m+=await resolveHealTrigger('bot');
     const o=trig(d,'bot');
     p+=o.p;cr+=o.cr;
     if(tr==='over'){
-      B.Trig.splice(B.Trig.indexOf(d),1);B.Removed.push(d);
+      B.Trig.splice(B.Trig.indexOf(d),1);removeOver(B,d);
       // Base Over Trigger effect: draw 1, remove it, and give +100M to one unit (Bot chooses its attacker).
       if(B[cur.z]&&B[cur.z][0])B[cur.z][0].p=(B[cur.z][0].p||0)+OT_POWER;
       m+='[OVER +100M, drew 1, removed] ';
@@ -2716,13 +2725,13 @@ async function botRes(){
   const need=vgP(S.VG[0],'VG','me')+sh;
   if(!pgActive&&p>=need){
     m+='HIT ('+fmtNum(p)+' vs '+fmtNum(need)+') for '+cr+' dmg! ';
-    for(let k=0;k<cr&&S.Deck.length&&!GAMEOVER;k++){
+    for(let k=0;k<cr&&deckOkMe()&&!GAMEOVER;k++){
       const d=S.Deck.pop();d.nw=true;S.Trig.push(d);sync();
       const tr=(d.tr||'').toLowerCase();
       if(tr==='over'){
         const q=await askTrig(d,'VG','Damage check');
         giveTrig(d,q.pt,q.ct,null); // Base Over Trigger effect only on a damage check.
-        S.Trig.splice(S.Trig.indexOf(d),1);S.Removed.push(d);
+        S.Trig.splice(S.Trig.indexOf(d),1);removeOver(S,d);
         m+=d.n+' [OVER +100M, drew 1, removed; no additional effect]! ';
       }else{
         S.Trig.splice(S.Trig.indexOf(d),1);S.Damage.push(d);
@@ -2832,7 +2841,7 @@ async function drvNext(){
   giveTrig(d,r.pt,r.ct,A);
   S.Trig.splice(S.Trig.indexOf(d),1);
   if(tr==='over'){
-    S.Removed.push(d);sync();
+    removeOver(S,d);sync();
     A.dm+='[OVER +100M, drew 1, removed] ';
     A.dm+=await resolveOverDriveEffect(d,A);
   }else{
@@ -2847,11 +2856,11 @@ async function atkDmg(){
   let m=A.dm+'Result: ';
   if(!A.pg&&A.p>=A.bp+A.sh){
     m+='HIT ('+fmtNum(A.p)+' vs '+fmtNum(A.bp+A.sh)+') for '+A.cr+' dmg! ';
-    for(let k=0;k<A.cr&&B.Deck.length&&!GAMEOVER;k++){
+    for(let k=0;k<A.cr&&deckOkBot()&&!GAMEOVER;k++){
       const d=B.Deck.pop();
       const tr=(d.tr||'').toLowerCase();
       if(tr==='over'){
-        B.Removed.push(d);
+        removeOver(B,d);
         if(B.Deck.length)B.Hand.push(B.Deck.pop());
         if(B.VG[0])B.VG[0].p=(B.VG[0].p||0)+OT_POWER;
         m+='Bot damage checked OVER TRIGGER (+100M, drew 1, removed; no additional effect on damage check)! ';
@@ -2909,8 +2918,8 @@ function onOppRetire(k){
 /* ================= INSTANT 6-DAMAGE GAME OVER & LOCKOUT ================= */
 function checkOver(){
   if(GAMEOVER)return true;
-  const me6=S.Damage.length>=6;
-  const op6=Boolean(OPP&&OPP.Damage&&OPP.Damage.length>=6);
+  const me6=S.Damage.length>=6||DECKOUT_ME;
+  const op6=Boolean(OPP&&OPP.Damage&&OPP.Damage.length>=6)||DECKOUT_OPP;
   if(!me6&&!op6)return false;
 
   GAMEOVER=true;
@@ -2920,7 +2929,7 @@ function checkOver(){
   if(byId('mTrig').open)byId('mTrig').close();
   if(byId('mHeal').open)byId('mHeal').close();
 
-  GO_WINNER=me6?'You reached 6 damage — You Lose!':'Opponent reached 6 damage — You Win!';
+  GO_WINNER=me6?(DECKOUT_ME?'Your deck ran out — You Lose!':'You reached 6 damage — You Lose!'):(DECKOUT_OPP?'Opponent\'s deck ran out — You Win!':'Opponent reached 6 damage — You Win!');
   say('GAME OVER! '+GO_WINNER+' Board is locked; inspect Deck, Drop, or Hand.');
   if(ACCT)recGame(!me6,BOT?'bot':'pvp');
 
@@ -3334,17 +3343,17 @@ function dbgV3(a){
   }else if(a==='fddmg'){
     const c=T('FD Dmg '+(S.Damage.length+1),'G0 5000');c.fd=true;S.Damage.push(c);
   }else if(a.startsWith('dmg:')){
-    S.Damage=[];for(let i=0;i<+a.slice(4);i++)S.Damage.push(T('Dmg '+(i+1),'G0 5000'));GAMEOVER=false;
+    S.Damage=[];for(let i=0;i<+a.slice(4);i++)S.Damage.push(T('Dmg '+(i+1),'G0 5000'));GAMEOVER=false;DECKOUT_ME=false;DECKOUT_OPP=false;
   }else if(a==='dmg6_safe'){
     S.Damage=[];
     for(let i=0;i<5;i++)S.Damage.push(T('Dmg '+(i+1),'G0 5000'));
     S.Damage.push(T('6th Heal Trigger','G0 5000 S15000 Heal'));
-    GAMEOVER=false;
+    GAMEOVER=false;DECKOUT_ME=false;DECKOUT_OPP=false;
     status('6 damage with Heal on 6th card: survived via lastSafe rule!');
   }else if(a.startsWith('bdmg:')){
     if(!BOT)ensureSimOpp();
     const target=BOT?BOT:OPP;
-    target.Damage=[];for(let i=0;i<+a.slice(5);i++)target.Damage.push(T('Opp Dmg '+(i+1),'G0 5000'));GAMEOVER=false;
+    target.Damage=[];for(let i=0;i<+a.slice(5);i++)target.Damage.push(T('Opp Dmg '+(i+1),'G0 5000'));GAMEOVER=false;DECKOUT_ME=false;DECKOUT_OPP=false;
   }else if(a==='deckout'){
     S.Deck=[T('Last Card in Deck','G1 8000 S5000')];
     if(BOT)BOT.Deck=[T('Bot Last Card','G1 8000 S5000')];
@@ -3380,7 +3389,7 @@ function dbgV3(a){
   }else if(a==='energy'){
     ENERGY=10;S.Damage.forEach(c=>c.fd=false);
   }else if(a==='clear'){
-    FIELD.forEach(z=>{S[z]=[];S.Markers[z]=[]});S.Hand=[];S.Damage=[];S.Guard=[];S.Order=[];S.Bind=[];S.Reveal=[];S.Crest=[];S.G=[];GAMEOVER=false;
+    FIELD.forEach(z=>{S[z]=[];S.Markers[z]=[]});S.Hand=[];S.Damage=[];S.Guard=[];S.Order=[];S.Bind=[];S.Reveal=[];S.Crest=[];S.G=[];GAMEOVER=false;DECKOUT_ME=false;DECKOUT_OPP=false;
   }else if(a==='clear_bot'){
     const tgt=BOT||OPP;
     if(tgt)FIELD.forEach(z=>{tgt[z]=[];if(tgt.Markers)tgt.Markers[z]=[]});
@@ -3525,6 +3534,42 @@ async function tokFill(){
 const canBoost=c=>!!c&&((c.gr||0)<=1||!!c.bst);
 const render0b=render;
 render=function(){Object.keys(S).forEach(z=>{if(!FIELD.includes(z)&&Array.isArray(S[z]))S[z].forEach(c=>{if(c&&c.bst)delete c.bst})});return render0b.apply(this,arguments)};
+
+/* ===== Deck lock, shuffle/cut by opponent, Stand+Draw, deck out, lock/delete, locked over triggers ===== */
+let DECKOUT_ME=false,DECKOUT_OPP=false,DBG_UNLOCK=false;
+function deckLocked(){if(GAMEOVER||DBG_UNLOCK)return false;if(AT||cur||PVP_ATK||PVP_DEF)return false;return !(pi===3||pi===4)}
+function deckMsg(){status('Deck locked: you can only look at or use your deck in your Main or Battle phase (or while resolving an attack).')}
+function drawBtn(){if(guardLock())return;if(deckLocked())return deckMsg();draw()}
+function deckOkMe(){if(S.Deck.length)return true;if(!GAMEOVER&&turn>0){DECKOUT_ME=true;say('Deck out! No cards left to check or draw.');checkOver()}return false}
+function deckOkBot(){if(BOT&&BOT.Deck.length)return true;if(!GAMEOVER&&turn>0){DECKOUT_OPP=true;say('The opponent has no cards left in their deck.');checkOver()}return false}
+function removeOver(side,c){c.locked=true;c.overRemoved=true;c.fd=false;c.r=false;side.Bind.push(c)}
+function standDraw(){if(guardLock())return;if(pi>=2)return status('Stand+Draw: you are already past the Draw phase.');let n=0;do{nextPhase();n++}while(pi<2&&n<4)}
+function shuf(){if(guardLock())return;if(deckLocked())return deckMsg();shuffle(S.Deck);say('Shuffled their deck.');if(conn&&conn.open&&!BOT)conn.send({type:'deck_shuffled'});sync()}
+function shufLook(){shuffle(S.Deck);say('Shuffled their deck.');if(conn&&conn.open&&!BOT)conn.send({type:'deck_shuffled'});LK=[];renderLook();sync()}
+function onOppShuffled(){banner('Your opponent shuffled their deck. You may shuffle it again or cut it.',[
+  ['Skip',()=>closeBat()],
+  ['Cut their deck',()=>{closeBat();conn&&conn.open&&conn.send({type:'deck_req',act:'cut'});say('Asked to cut the opponent\'s deck.')}],
+  ['Shuffle their deck',()=>{closeBat();conn&&conn.open&&conn.send({type:'deck_req',act:'shuffle'});say('Asked to shuffle the opponent\'s deck.')}]])}
+function onDeckReq(act){if(act==='cut'&&S.Deck.length>1){const k=1+Math.floor(Math.random()*(S.Deck.length-1));S.Deck=S.Deck.slice(k).concat(S.Deck.slice(0,k));say('The opponent cut my deck.')}
+  else{shuffle(S.Deck);say('The opponent shuffled my deck.')}sync()}
+const openView0d=openView;openView=function(z){if(z==='Deck'&&deckLocked())return deckMsg();return openView0d.apply(this,arguments)};
+const openLook0d=openLookModal;openLookModal=function(){if(deckLocked())return deckMsg();return openLook0d.apply(this,arguments)};
+const mv0d=mv;mv=function(from,i,to){const c=S[from]&&S[from][i];if(c&&c.locked){status('That card is locked.');return}return mv0d.apply(this,arguments)};
+function postAct(){const a=byId('act');if(!a||!sel||a.querySelector('[data-x]'))return;const c=S[sel.z]&&S[sel.z][sel.i];if(!c)return;
+  const has=t=>[...a.querySelectorAll('button')].some(b=>b.textContent===t);
+  const add=(t,f)=>{if(has(t))return;const b=document.createElement('button');b.textContent=t;b.dataset.x=1;b.onclick=f;a.append(b)};
+  const z=sel.z,i=sel.i;
+  if(c.locked)[...a.querySelectorAll('button')].forEach(b=>{if(!['Info','Cancel'].includes(b.textContent))b.remove()});
+  if(!(c.locked&&c.overRemoved))add(c.locked?'Unlock':'Lock',()=>{c.locked=!c.locked;sync()});
+  add('Delete',()=>{if(confirm('Delete '+c.n+' from the game?')){S[z].splice(i,1);sel=null;say('Deleted '+c.n+' from the game.');sync()}});
+  if(!c.locked&&z!=='Drop')add('To Drop',()=>mv(z,i,'Drop'));
+  if(!c.locked&&z!=='Deck'){add('Deck top',()=>mv(z,i,'Deck'));add('Deck bottom',()=>{const x=S[z].splice(i,1)[0];if(!x)return;x.r=false;x.p=0;x.fd=false;S.Deck.unshift(x);sel=null;sync()})}
+}
+const render0d=render;render=function(){
+  Object.keys(S).forEach(z=>{if(z==='Damage'||z==='Deck'||!Array.isArray(S[z]))return;S[z].forEach(c=>{if(c&&c.fd)c.fd=false})});
+  const r=render0d.apply(this,arguments);try{postAct()}catch(e){}return r};
+function tokPreset(k){if(k==='over'){setTokType('marker');byId('tn').value='Over Trigger';byId('ti').value='Over';byId('te').value='Over trigger revealed: draw a card. It is removed from the game (kept locked in the Bind zone).'}
+  else{setTokType('marker');byId('tn').value='Tech 0';byId('ti').value='G0 0';byId('te').value=''}}
 </script>
 </body>
 </html>
