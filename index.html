@@ -369,6 +369,10 @@ body.flip .side.opp .mc-r .z-Deck .c,body.flip .side.opp .mc-r .z-Drop .c{width:
 <dialog id="mPD"><h4>Deck list from pictures</h4>
 <div style="font-size:12px;color:var(--mu);margin-bottom:6px">Pick screenshots or photos of cards. The app reads the text in each picture (needs internet, and it can misread stylised card names), then you fix the names, counts and zones before adding them.</div>
 <input type="file" id="pdf" accept="image/*" multiple onchange="pdLoad(this)">
+<div style="margin:6px 0;display:flex;gap:6px;flex-wrap:wrap"><button class="p" onclick="pdAI()">Build with AI (best)</button><button onclick="pdOCR()">Free text reader (names only)</button></div>
+<div style="font-size:11px;color:var(--mu)">AI reads the cards like I would: names, counts, grade, power, shield, trigger, drive and effect text. It uses your own Anthropic API key, kept only on this device, and the pictures are sent to Anthropic.</div>
+<input id="pdKey" type="password" placeholder="Anthropic API key (sk-ant-...)" oninput="localStorage.setItem('vgapikey',this.value)" style="margin:4px 0;font-family:system-ui">
+<input id="pdModel" value="claude-sonnet-5-5" oninput="localStorage.setItem('vgmodel',this.value)" style="margin-bottom:4px;font-family:system-ui">
 <div id="pdMsg" style="color:var(--gold);font-size:12px;min-height:16px;margin:6px 0"></div>
 <div id="pdRows" style="max-height:46vh;overflow:auto"></div>
 <label style="font-size:12px;display:block;margin:6px 0"><input type="checkbox" id="pdArt" checked style="width:auto"> Also save the picture as card art when a picture gives exactly one card</label>
@@ -441,6 +445,7 @@ body.flip .side.opp .mc-r .z-Deck .c,body.flip .side.opp .mc-r .z-Drop .c{width:
   <input id="tn" placeholder="Name (e.g. Force I, Plant Token)" style="margin-bottom:6px;font-family:system-ui">
   <input id="ti" placeholder="Stats / Note (e.g. G0 5000)" style="margin-bottom:6px;font-family:system-ui">
   <input id="te" placeholder="Effect text (optional)" style="margin-bottom:6px;font-family:system-ui">
+  <div class="row" style="margin-bottom:6px"><input type="file" id="tkPic" accept="image/*" style="flex:1"><button onclick="tokFill()">Fill from picture (AI)</button></div>
   <select id="tz" style="margin-bottom:8px">
     <option value="RG1">Front Left (RG1)</option>
     <option value="RG2">Front Right (RG2)</option>
@@ -542,7 +547,7 @@ body.flip .side.opp .mc-r .z-Deck .c,body.flip .side.opp .mc-r .z-Drop .c{width:
   <div style="max-height:62vh;overflow-y:auto;padding-right:4px;display:flex;flex-direction:column;gap:10px">
     <div style="background:#121624;border:1px solid var(--bd);border-radius:10px;padding:8px">
       <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--gold);margin-bottom:6px">Over Triggers (top of deck + drive check)</div>
-      <div style="display:flex;flex-wrap:wrap;gap:5px"><button onclick="dbgOT('dragveda')">Dragveda</button><button onclick="dbgOT('gallmageheld')">Gallmageheld</button><button onclick="dbgOT('eldobreath')">Eldobreath</button><button onclick="dbgOT('amartinoa')">Amartinoa</button><button onclick="dbgOT('blessfavor')">Blessfavor</button><button onclick="dbgOT('olbaria')">Olbaria</button><button onclick="dbgOT('idosfaro')">Idosfaro</button><button onclick="dbgOT('valnout')">Valnout</button><button onclick="announceTriggers()">Count triggers</button></div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px"><button onclick="dbgOT('dragveda')">Dragveda</button><button onclick="dbgOT('gallmageheld')">Gallmageheld</button><button onclick="dbgOT('eldobreath')">Eldobreath</button><button onclick="dbgOT('amartinoa')">Amartinoa</button><button onclick="dbgOT('blessfavor')">Blessfavor</button><button onclick="dbgOT('olbaria')">Olbaria</button><button onclick="dbgOT('idosfaro')">Idosfaro</button><button onclick="dbgOT('valnout')">Valnout</button><button onclick="announceTriggers()">Count triggers</button><button onclick="dbgBotSweep()">Bot sweep attack</button></div>
     </div>
 
 
@@ -1145,7 +1150,7 @@ async function dmg(){
     say('Damage check: '+d.n+' [OVER +100M, drew 1, removed]. Additional Over effects do not activate on damage checks.');
   }else{
     S.Trig.splice(S.Trig.indexOf(d),1);S.Damage.push(d);
-    if(tr==='heal')await resolveHealTrigger('me',getOppDamageCount());
+    if(tr==='heal')await resolveHealTrigger('me',getOppDamageCount(),true);
     say('Damage check: '+d.n+(tr?' ['+tr.toUpperCase()+']':'')+'.');
   }
   sync();
@@ -1248,7 +1253,7 @@ function cardEl(c,z,i,mine){
     :(c.kind==='marker'?'MARKER'
     :(c.kind==='token'?'TOKEN'
     :(showCritDrv?('C'+effCrit+(effDrv?' D'+(z==='VG'?(effDrv>0?'+':'')+effDrv:effDrv):''))
-    :(c.sw?'ALL FRONT':(c.pg?'PG':''))))));
+    :(c.sw?'ALL FRONT':(c.bst?'BOOST':(c.pg?'PG':'')))))));
 
   if(bt&&!hide){
     const nb=document.createElement('i');
@@ -1489,6 +1494,7 @@ function render(){
       B('+1 Crit',()=>{c.cr=(c.cr||0)+1;sync()});
       B('+1 Drive',()=>{c.dr=(c.dr||0)+1;sync()});
       if(['VG','RG1','RG2'].includes(sel.z))B(c.sw?'Sweep: ON':'Sweep front',()=>{c.sw=!c.sw;sync()});
+      if(['RG3','RG4','RG5'].includes(sel.z))B(c.bst?'Boost tag: ON':'Give Boost',()=>{c.bst=!c.bst;sync()});
     }else{
       ['RG1','RG2','RG3','RG4','RG5'].forEach(rz=>B('Attach '+rz,()=>mv(sel.z,sel.i,rz),'p'));
     }
@@ -1874,9 +1880,10 @@ function chooseHealTarget(){
   });
 }
 
-async function resolveHealTrigger(who,oppDmgBefore){
+async function resolveHealTrigger(who,oppDmgBefore,inDmg){
   if(who==='bot'){
-    if(BOT&&BOT.Damage.length>=S.Damage.length&&BOT.Damage.length>0){
+    const bb=BOT?BOT.Damage.length-(inDmg?1:0):0;
+    if(BOT&&bb>=S.Damage.length&&bb>0){
       const fd=BOT.Damage.filter(c=>c.fd);
       const pickCard=fd.length?fd[fd.length-1]:BOT.Damage[BOT.Damage.length-1];
       BOT.Damage.splice(BOT.Damage.indexOf(pickCard),1);
@@ -1884,10 +1891,11 @@ async function resolveHealTrigger(who,oppDmgBefore){
       BOT.Drop.push(pickCard);
       return 'Bot healed '+pickCard.n+'. ';
     }
-    return '';
+    return 'Bot heal: cannot heal ('+bb+' damage before the check vs your '+S.Damage.length+'). ';
   }
   const oppDmg=oppDmgBefore!=null?oppDmgBefore:getOppDamageCount();
-  if(S.Damage.length>=oppDmg&&S.Damage.length>0){
+  const mb=S.Damage.length-(inDmg?1:0);
+  if(mb>=oppDmg&&mb>0){
     const chosen=await chooseHealTarget();
     if(chosen){
       const idx=S.Damage.indexOf(chosen);
@@ -1903,7 +1911,7 @@ async function resolveHealTrigger(who,oppDmgBefore){
       }
     }
   }
-  return '';
+  const dn='Heal: cannot heal ('+mb+' damage before the check vs opponent '+oppDmg+(mb<=0?', nothing to heal':'')+'). ';say(dn.trim());return dn;
 }
 
 /* ================= STANDARD & OVER TRIGGER RESOLUTION ================= */
@@ -2334,7 +2342,7 @@ function renderGuard(){
     const box=document.createElement('div');box.className='gcard';
     const e=cardEl(c,z,0,false);
     e.onclick=()=>{
-      const u=S[z].splice(0,1)[0];u._from=z;u.r=false;S.Guard.push(u);renderGuard();sync();
+      const u=S[z].splice(0,1)[0];u._from=z;u.r=false;u._t=SWT;S.Guard.push(u);renderGuard();sync();
     };
     box.append(e);
     const q=document.createElement('div');q.className='cap';q.textContent='Intercept +'+fmtNum(cardShield(c));
@@ -2354,7 +2362,7 @@ function renderGuard(){
         const disc=S.Hand.splice(i,1)[0];disc.r=false;disc.p=0;disc.gsh=0;S.Drop.push(disc);
         pgPendingDiscard--;renderGuard();sync();return;
       }
-      const u=S.Hand.splice(i,1)[0];u._from='Hand';S.Guard.push(u);
+      const u=S.Hand.splice(i,1)[0];u._from='Hand';u._t=SWT;S.Guard.push(u);
       if(u.pg&&S.Hand.length>0)pgPendingDiscard++;
       renderGuard();sync();
     };
@@ -2378,7 +2386,7 @@ function finishGuard(){
 
 /* ================= ONLINE PvP COMBAT ================= */
 function withBoost(z,fn){
-  const bz={VG:'RG4',RG1:'RG3',RG2:'RG5'}[z],bo=bz&&S[bz]&&S[bz][0];
+  const bz={VG:'RG4',RG1:'RG3',RG2:'RG5'}[z],bo=bz&&S[bz]&&canBoost(S[bz][0])?S[bz][0]:null;
   const go=b=>{BOOST_OK=b;try{fn()}finally{BOOST_OK=true}};
   if(!bo||bo.r)return go(false);
   banner('Boost with '+bo.n+' (+'+fmtNum(vgP(bo,bz,'me'))+')?',[
@@ -2405,7 +2413,7 @@ function pvpStartAtk(z,i){
 function pvpLaunchAtk(z,i,tz){
   const c=S[z][i];if(!c||c.r)return;
   let p=vgP(c,z,'me');
-  const bz={VG:'RG4',RG1:'RG3',RG2:'RG5'}[z],bo=S[bz]&&S[bz][0];
+  const bz={VG:'RG4',RG1:'RG3',RG2:'RG5'}[z],bo=S[bz]&&canBoost(S[bz][0])?S[bz][0]:null;
   let boosterZ=null;
   if(bo&&!bo.r&&BOOST_OK){p+=vgP(bo,bz,'me');bo.r=true;boosterZ=bz}
   c.r=true;
@@ -2512,7 +2520,7 @@ async function onPvpResult(res){
       msg+=d.n+' [OVER +100M, drew 1, removed — no damage taken]! ';
     }else{
       S.Trig.splice(S.Trig.indexOf(d),1);S.Damage.push(d);
-      if(tr==='heal')msg+=await resolveHealTrigger('me',getOppDamageCount());
+      if(tr==='heal')msg+=await resolveHealTrigger('me',getOppDamageCount(),true);
       msg+=d.n+(tr?' ['+tr.toUpperCase()+']':'')+'! ';
     }
     sync();
@@ -2582,9 +2590,9 @@ function botTurn(){
   ['RG1','RG2','VG'].forEach(z=>{
     const c=B[z][0];if(!c)return;
     let p=vgP(c,z,'bot');
-    const bo=B[bz[z]]&&B[bz[z]][0];
+    const bo=B[bz[z]]&&canBoost(B[bz[z]][0])?B[bz[z]][0]:null;
     if(bo&&!bo.r){p+=vgP(bo,bz[z],'bot');bo.r=true}
-    atkQ.push({z,p,n:c.n,cr:unitCrit(c,z,'bot'),tz:'VG'});
+    atkQ.push({z,p,n:c.n,cr:unitCrit(c,z,'bot'),tz:'VG',sw:!!c.sw});
   });
   say(act);sync();
   nextBotAtk();
@@ -2611,8 +2619,10 @@ async function botRes(){
   if(GAMEOVER||!cur)return;
   const B=BOT;
   const atkZone=cur.z;
-  const pgActive=hasSentinel(S.Guard);
-  const sh=guardTotal(S.Guard,EXTRA_GUARD);
+  const gv=cur.sw?S.Guard.filter(c=>(c._t||'VG')==='VG'):S.Guard;
+  const swSide=cur.sw?['RG1','RG2'].filter(k=>S[k]&&S[k][0]).map(k=>{const cs=S.Guard.filter(c=>c._t===k);return {k,sh:guardTotal(cs,0),pg:hasSentinel(cs)}}):[];
+  const pgActive=hasSentinel(gv);
+  const sh=guardTotal(gv,EXTRA_GUARD);
   S.Guard.splice(0).forEach(c=>{delete c._from;sendToDropOrOrder(c)});
   EXTRA_GUARD=0;pgPendingDiscard=0;
 
@@ -2716,7 +2726,7 @@ async function botRes(){
         m+=d.n+' [OVER +100M, drew 1, removed; no additional effect]! ';
       }else{
         S.Trig.splice(S.Trig.indexOf(d),1);S.Damage.push(d);
-        if(tr==='heal')m+=await resolveHealTrigger('me',B.Damage.length);
+        if(tr==='heal')m+=await resolveHealTrigger('me',B.Damage.length,true);
         m+=d.n+(tr?' ['+tr.toUpperCase()+']':'')+'! ';
       }
       sync();
@@ -2725,6 +2735,12 @@ async function botRes(){
   }else{
     m+=pgActive?'PERFECT GUARDED! ':('GUARDED ('+fmtNum(p)+' vs '+fmtNum(need)+')! ');
   }
+  swSide.forEach(sd=>{
+    const u=S[sd.k]&&S[sd.k][0];if(!u)return;
+    const need2=vgP(u,sd.k,'me')+sd.sh;
+    if(!sd.pg&&p>=need2){S.Drop.push(S[sd.k].splice(0)[0]);m+=u.n+' RETIRED (sweep, '+fmtNum(p)+' vs '+fmtNum(need2)+'). '}
+    else m+=u.n+' guarded (sweep). ';
+  });
   if(!GAMEOVER)m+=triggerValnoutEndOfBattle(atkZone,'bot');
   say(m);sync();
   if(!GAMEOVER)setTimeout(nextBotAtk,350);
@@ -2734,12 +2750,12 @@ async function botRes(){
 function atkBot(z,i){
   if(guardLock())return;
   const c=S[z]&&S[z][i];if(!c||c.r)return status('Unit is resting.');
-  withBoost(z,()=>{if(c.sw)sweepBot(z,i);else atkBot0(z,i)});
+  withBoost(z,()=>atkBot0(z,i));
 }
 function sweepBot(z,i){
   const B=BOT,c=S[z][i];if(!c||c.r)return;
   let p=vgP(c,z,'me');
-  const bz={VG:'RG4',RG1:'RG3',RG2:'RG5'}[z],bo=S[bz]&&S[bz][0];
+  const bz={VG:'RG4',RG1:'RG3',RG2:'RG5'}[z],bo=S[bz]&&canBoost(S[bz][0])?S[bz][0]:null;
   if(bo&&!bo.r&&BOOST_OK){p+=vgP(bo,bz,'me');bo.r=true}
   c.r=true;
   const ts=['RG1','RG2'].filter(k=>B[k].length);
@@ -2755,11 +2771,11 @@ function sweepBot(z,i){
 function atkBot0(z,i){
   const B=BOT,c=S[z][i];if(!c||c.r)return;
   let p=vgP(c,z,'me');
-  const bz={VG:'RG4',RG1:'RG3',RG2:'RG5'}[z],bo=S[bz]&&S[bz][0];
+  const bz={VG:'RG4',RG1:'RG3',RG2:'RG5'}[z],bo=S[bz]&&canBoost(S[bz][0])?S[bz][0]:null;
   if(bo&&!bo.r&&BOOST_OK){p+=vgP(bo,bz,'me');bo.r=true}
   c.r=true;sel=null;
   const t=B.VG[0],bp=vgP(t,'VG','bot'),n=getDrives(c,z,'me');
-  AT={z,p,bp,n,cr:unitCrit(c,z,'me'),sh:0,gc:0,pg:false,k:0,dm:''};
+  AT={z,p,bp,n,cr:unitCrit(c,z,'me'),sh:0,gc:0,pg:false,k:0,dm:c.sw?'[SWEEP: Vanguard and front-row rear-guards are all attacked] ':'',side:[]};
 
   const pgIdx=B.Hand.findIndex(x=>x.pg);
   if(pgIdx>=0&&p>=bp+15000){
@@ -2776,6 +2792,19 @@ function atkBot0(z,i){
         AT.sh+=cardShield(card);AT.gc++;
       }
     }
+  }
+  if(c.sw){
+    ['RG1','RG2'].forEach(k=>{
+      const u=B[k]&&B[k][0];if(!u)return;
+      const tp=vgP(u,k,'bot');let ssh=0;
+      const pool=B.Hand.filter(x=>!x.pg).sort((a,b)=>cardShield(b)-cardShield(a));
+      for(const card of pool){
+        if(tp+ssh>p+n*10000)break;
+        if(cardShield(card)<=0)continue;
+        B.Guard.push(B.Hand.splice(B.Hand.indexOf(card),1)[0]);ssh+=cardShield(card);
+      }
+      AT.side.push({k,tp,sh:ssh});
+    });
   }
   sync();
   const m=AT.pg
@@ -2828,7 +2857,7 @@ async function atkDmg(){
         m+='Bot damage checked OVER TRIGGER (+100M, drew 1, removed; no additional effect on damage check)! ';
       }else{
         B.Damage.push(d);
-        if(tr==='heal')m+=await resolveHealTrigger('bot',S.Damage.length);
+        if(tr==='heal')m+=await resolveHealTrigger('bot',S.Damage.length,true);
         m+='Bot dmg: '+d.n+(tr?' ['+tr.toUpperCase()+']':'')+'. ';
       }
       sync();
@@ -2837,6 +2866,11 @@ async function atkDmg(){
   }else{
     m+=A.pg?'PERFECT GUARDED! ':'GUARDED! ';
   }
+  (A.side||[]).forEach(sd=>{
+    const u=B[sd.k]&&B[sd.k][0];if(!u)return;
+    if(A.p>=sd.tp+sd.sh){B.Drop.push(B[sd.k].splice(0)[0]);m+=u.n+' RETIRED (sweep, '+fmtNum(A.p)+' vs '+fmtNum(sd.tp+sd.sh)+'). '}
+    else m+=u.n+' guarded (sweep). ';
+  });
   const atkZone=A.z;
   AT=null;
   if(!GAMEOVER)m+=triggerValnoutEndOfBattle(atkZone);
@@ -3376,7 +3410,7 @@ function pdThumb(f){return new Promise(res=>{const r=new FileReader();r.onload=(
 function pdCands(txt){const L=txt.split('\n').map(l=>l.replace(/[^A-Za-z0-9,'\-: ]/g,' ').replace(/\s+/g,' ').trim()).filter(l=>l.length>=4&&l.length<=50&&/[A-Za-z]{3,}/.test(l));
 const sc=l=>{const a=(l.match(/[A-Za-z]/g)||[]).length;return a/l.length+(l.includes(',')?.5:0)+Math.min(a,30)/100};
 const seen=new Set();return L.filter(l=>{const k=l.toLowerCase();if(seen.has(k))return false;seen.add(k);return true}).sort((x,y)=>sc(y)-sc(x)).slice(0,8)}
-async function pdLoad(inp){const fs=[...inp.files];if(!fs.length)return;const msg=byId('pdMsg'),rows=byId('pdRows');rows.innerHTML='';PD=[];
+async function pdLoadOld(inp){const fs=[...inp.files];if(!fs.length)return;const msg=byId('pdMsg'),rows=byId('pdRows');rows.innerHTML='';PD=[];
 let T;try{msg.textContent='Loading the text reader...';T=await loadTess()}catch(e){msg.textContent='Could not load the text reader (you need internet). You can still type card names yourself.'}
 for(let n=0;n<fs.length;n++){const f=fs[n];msg.textContent='Reading picture '+(n+1)+' of '+fs.length+'...';const th=await pdThumb(f);let c=[];
 if(T){try{const r=await T.recognize(f,'eng');c=pdCands(r.data.text||'')}catch(e){}}
@@ -3398,6 +3432,99 @@ sel.forEach(r=>{const nm=r.nm.value.trim();out.push((r.zn.value||'')+(+r.ct.valu
 if(!out.length){byId('pdMsg').textContent='Nothing ticked.';return}
 try{localStorage.setItem('vgpic',JSON.stringify(PIC))}catch(e){}
 const dl=byId('dl');dl.value=(dl.value.trim()?dl.value.trim()+'\n':'')+out.join('\n');byId('mPD').close();render();status('Added '+out.length+' card line(s) to the decklist.')}
+
+/* ===== Sweep: pick which unit to guard (bot sweeps you) ===== */
+let SWT='VG';
+const swLabel=k=>k==='VG'?'Vanguard':'Rear '+k.slice(2);
+const renderGuard0=renderGuard;
+renderGuard=function(){
+  renderGuard0();
+  if(!cur||PVP_DEF||!cur.sw)return;
+  const Tg=['RG1','VG','RG2'].filter(k=>S[k]&&S[k][0]);
+  if(!Tg.includes(SWT))SWT=Tg.includes('VG')?'VG':Tg[0];
+  const h=byId('gh');h.innerHTML='';
+  const t0=document.createElement('div');t0.style.cssText='font-weight:700;margin-bottom:4px';
+  t0.textContent='Bot '+cur.n+' SWEEPS your front row for '+fmtNum(cur.p)+' Power! Tap a unit, then tap cards to guard it. Any order.';h.append(t0);
+  Tg.forEach(k=>{
+    const u=S[k][0],cs=S.Guard.filter(c=>(c._t||'VG')===k),sh=guardTotal(cs,0),pg=hasSentinel(cs),vp=vgP(u,k,'me'),hit=!pg&&cur.p>=vp+sh;
+    const b=document.createElement('button');b.style.cssText='display:block;width:100%;text-align:left;margin:3px 0;border:2px solid '+(k===SWT?'#5b8cff':'transparent')+';color:'+(!hit?'#35d07f':'#f87171');
+    b.textContent=(k===SWT?'▶ ':'')+swLabel(k)+': '+u.n+' '+fmtNum(vp)+' + shield '+fmtNum(sh)+' = '+fmtNum(vp+sh)+(pg?'  PERFECT GUARD':(hit?'  → WILL HIT':'  → GUARDED'));
+    b.onclick=()=>{SWT=k;renderGuard()};h.append(b);
+  });
+  const caps=byId('gg').querySelectorAll('.cap');
+  S.Guard.forEach((c,i)=>{if(caps[i])caps[i].textContent+=' → '+swLabel(c._t||'VG')});
+};
+function dbgBotSweep(){
+  byId('mDbg').close();
+  if(!BOT){botFirstPref='me';startGame();botStart()}
+  if(!S.VG.length)S.VG=[T('Test Vanguard','G3 13000')];
+  if(!S.RG1.length)S.RG1=[T('Test Front Left','G1 8000 S5000')];
+  if(!S.RG2.length)S.RG2=[T('Test Front Right','G1 9000 S5000')];
+  for(let i=0;i<3;i++)S.Hand.push(T('Test Guard '+(i+1),'G1 5000 S10000'));
+  BOT.VG=[T('Bot Sweeper','G3 13000')];BOT.VG[0].sw=true;
+  atkQ=[{z:'VG',p:20000,n:'Bot Sweeper',cr:1,tz:'VG',sw:true}];myTurn=false;sync();nextBotAtk();
+}
+/* ===== AI deck builder (your own Anthropic API key) ===== */
+let PDF=[];
+function apiKey(){let k=(localStorage.getItem('vgapikey')||'').trim();if(!k){k=(prompt('Paste your Anthropic API key (kept only on this device):')||'').trim();if(k)localStorage.setItem('vgapikey',k)}return k}
+function apiModel(){return (localStorage.getItem('vgmodel')||'claude-sonnet-5-5').trim()}
+function pdBig(f){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=im.width*k;cv.height=im.height*k;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);res(cv.toDataURL('image/jpeg',.85))};im.onerror=()=>res('');im.src=r.result};r.readAsDataURL(f)})}
+async function aiAsk(imgs,prompt){
+  const key=apiKey();if(!key)throw new Error('An API key is needed.');
+  const content=imgs.filter(Boolean).map(u=>({type:'image',source:{type:'base64',media_type:'image/jpeg',data:u.split(',')[1]}}));content.push({type:'text',text:prompt});
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:apiModel(),max_tokens:8000,messages:[{role:'user',content}]})});
+  const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));
+  return (j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('\n');
+}
+function jsonFrom(t,open,close){const a=t.indexOf(open),b=t.lastIndexOf(close);if(a<0||b<a)throw new Error('The AI did not return a list.');return JSON.parse(t.slice(a,b+1))}
+const cap1=x=>x?x[0].toUpperCase()+x.slice(1):'';
+function noteOf(c){const p=[];if(c.grade!=null&&c.grade!=='')p.push('G'+c.grade);if(c.power)p.push(c.power);if(c.shield)p.push('S'+c.shield);
+  if(+c.drive===2)p.push('Twin');else if(+c.drive===3)p.push('Triple');if(c.trigger)p.push(cap1(String(c.trigger)));
+  if(c.type==='crest')p.push('Crest');else if(c.type==='order')p.push('Order');else if(c.type==='marker')p.push('Marker');
+  (c.tags||[]).forEach(t=>{if(t&&!p.some(x=>String(x).toLowerCase()===String(t).toLowerCase()))p.push(t)});return p.join(' ')}
+const DECK_PROMPT='These pictures are screenshots or photos of a Cardfight!! Vanguard decklist (for example from Decklog). They may overlap, so a card that appears in two pictures is the same card: never count it twice. Return ONLY a JSON array, nothing else. One element per different card: {"count":number,"name":string,"zone":"main"|"ride"|"g","grade":number|null,"power":number|null,"shield":number|null,"trigger":"critical"|"draw"|"heal"|"front"|"over"|"stand"|null,"drive":1|2|3,"type":"unit"|"order"|"crest"|"marker"|null,"tags":[short keyword abilities printed on the card such as Boost, Intercept, Twin Drive, Persona Ride, Sentinel, Ace Unit],"effect":string}. count is the number badge shown on the card. zone is "ride" for the Ride Deck section, "g" for a G zone section, otherwise "main". effect is the ability text exactly as printed, keeping tags like [AUTO], [CONT], [ACT]; use an empty string if you cannot read it. Never invent values: use null or an empty string when something is unreadable.';
+async function pdAI(){
+  const msg=byId('pdMsg');if(!PDF.length)return msg.textContent='Pick pictures first.';
+  try{msg.textContent='Preparing pictures...';const imgs=[];for(const f of PDF)imgs.push(await pdBig(f));
+    msg.textContent='Reading the cards with AI (this can take a minute)...';
+    const out=jsonFrom(await aiAsk(imgs,DECK_PROMPT),'[',']');
+    const rows=byId('pdRows');rows.innerHTML='';PD=[];const grp={th:'',rows:[]};const g=document.createElement('div');
+    out.forEach(c=>{if(!c||!c.name)return;
+      const r=document.createElement('div');r.style.cssText='display:flex;gap:4px;align-items:center;margin-bottom:6px;flex-wrap:wrap;border-bottom:1px solid var(--bd);padding-bottom:4px';
+      const ck=document.createElement('input');ck.type='checkbox';ck.checked=true;ck.style.width='auto';
+      const nm=document.createElement('input');nm.value=c.name;nm.style.cssText='flex:1;min-width:150px;font-family:system-ui';
+      const ct=document.createElement('input');ct.type='number';ct.min=1;ct.max=50;ct.value=c.count||1;ct.style.cssText='width:56px;font-family:system-ui';
+      const zn=document.createElement('select');[['','Main'],['R:','Ride'],['G:','G zone']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;zn.append(o)});zn.value=c.zone==='ride'?'R:':c.zone==='g'?'G:':'';
+      const nt=document.createElement('input');nt.value=noteOf(c);nt.placeholder='Note (grade, power, shield, trigger...)';nt.style.cssText='width:100%;font-family:system-ui';
+      const ef=document.createElement('input');ef.value=String(c.effect||'').replace(/\s*\|\s*/g,' / ').replace(/\s+/g,' ');ef.placeholder='Effect text';ef.style.cssText='width:100%;font-family:system-ui';
+      r.append(ck,nm,ct,zn,nt,ef);g.append(r);grp.rows.push({ck,nm,ct,zn,nt,ef})});
+    rows.append(g);PD.push(grp);
+    msg.textContent='Found '+grp.rows.length+' different cards. Check them, untick any wrong ones, then tap Add to decklist.';
+  }catch(e){msg.textContent='AI reading failed: '+e.message}
+}
+async function pdOCR(){if(!PDF.length)return byId('pdMsg').textContent='Pick pictures first.';await pdLoadOld({files:PDF})}
+function pdLoad(inp){PDF=[...inp.files];byId('pdMsg').textContent=PDF.length+' picture(s) ready. Tap Build with AI, or the free text reader.'}
+function pdOpen(){byId('pdRows').innerHTML='';byId('pdMsg').textContent='';PD=[];PDF=[];byId('pdf').value='';byId('pdKey').value=localStorage.getItem('vgapikey')||'';byId('pdModel').value=apiModel();byId('mPD').showModal()}
+function pdAdd(){const out=[];const art=byId('pdArt').checked;
+  PD.forEach(g=>{const sel=g.rows.filter(r=>r.ck.checked&&r.nm.value.trim());
+    sel.forEach(r=>{const nm=r.nm.value.trim(),nt=r.nt?r.nt.value.trim():'',ef=r.ef?r.ef.value.trim():'';
+      out.push((r.zn.value||'')+(+r.ct.value||1)+' '+nm+((nt||ef)?' | '+nt:'')+(ef?' | '+ef:''));
+      if(art&&sel.length===1&&g.th)PIC[nm]=g.th})});
+  if(!out.length){byId('pdMsg').textContent='Nothing ticked.';return}
+  try{localStorage.setItem('vgpic',JSON.stringify(PIC))}catch(e){}
+  const dl=byId('dl');dl.value=(dl.value.trim()?dl.value.trim()+'\n':'')+out.join('\n');byId('mPD').close();render();status('Added '+out.length+' card line(s) to the decklist.')}
+async function tokFill(){
+  const f=byId('tkPic').files[0];if(!f)return status('Pick a picture first.');
+  try{status('Reading the picture with AI...');const img=await pdBig(f);
+    const t=await aiAsk([img],'This is a picture of a Cardfight!! Vanguard card, marker or token. Return ONLY a JSON object: {"name":string,"grade":number|null,"power":number|null,"shield":number|null,"trigger":"critical"|"draw"|"heal"|"front"|"over"|"stand"|null,"drive":1|2|3,"type":"unit"|"order"|"crest"|"marker"|null,"tags":[short keyword abilities printed on it],"effect":string with the ability text exactly as printed, keeping tags like [AUTO] [CONT] [ACT]}. Use null or an empty string for anything you cannot read.');
+    const c=jsonFrom(t,'{','}');byId('tn').value=c.name||'';byId('ti').value=noteOf(c);byId('te').value=String(c.effect||'').replace(/\s*\|\s*/g,' / ').replace(/\s+/g,' ');status('Filled from the picture. Check it, then create.');
+  }catch(e){status('AI reading failed: '+e.message)}
+}
+
+/* ===== Boost: only grade 1 or below, unless the unit has the Boost tag (kept until removed or the unit leaves the field) ===== */
+const canBoost=c=>!!c&&((c.gr||0)<=1||!!c.bst);
+const render0b=render;
+render=function(){Object.keys(S).forEach(z=>{if(!FIELD.includes(z)&&Array.isArray(S[z]))S[z].forEach(c=>{if(c&&c.bst)delete c.bst})});return render0b.apply(this,arguments)};
 </script>
 </body>
 </html>
