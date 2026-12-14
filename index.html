@@ -386,9 +386,19 @@ body.flip .side.opp .mc-r .z-Deck .c,body.flip .side.opp .mc-r .z-Drop .c{width:
     <span style="font-size:13px">Room Code: <b id="code" style="color:var(--gold);letter-spacing:1px">—</b></span>
   </div>
   <div class="row" style="margin-bottom:8px">
-    <input id="jc" placeholder="Enter opponent room code" style="flex:1;font-family:system-ui">
+    <input id="jc" placeholder="Enter opponent room code" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="go" onkeydown="if(event.key==='Enter')join()" style="flex:1;font-family:system-ui">
     <button class="p" onclick="join()">Join Room</button>
   </div>
+  <div id="netStat" style="font-size:12px;color:var(--gold);min-height:16px;margin-bottom:8px"></div>
+  <details style="margin-bottom:8px;font-size:12px;color:var(--mu)">
+    <summary style="cursor:pointer">Relay server (only if devices on different networks can't connect)</summary>
+    <div style="display:flex;flex-direction:column;gap:5px;margin-top:6px">
+      <input id="tUrl" placeholder="turn:host:443  (or turns:... , comma separated)" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <input id="tUser" placeholder="Username" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <input id="tPass" placeholder="Password" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <button onclick="saveTurn()">Save relay (both players should use the same one)</button>
+    </div>
+  </details>
   <div style="border-top:1px solid var(--bd);padding-top:8px;margin-top:6px">
     <div style="font-size:12px;color:var(--mu);margin-bottom:6px" id="netOrderStatus">Not chosen yet.</div>
     <div class="row">
@@ -969,7 +979,7 @@ function startGame(){
   phUI();sync();
 }
 function saveDeck(){sv(byId('dl').value);byId('mDeck').close();startGame()}
-function status(t){byId('st').textContent=t}
+function status(t){byId('st').textContent=t;const n=byId('netStat');if(n)n.textContent=t}
 
 /* Chat & Match Log */
 let chatOpen=true,unreadChat=0;
@@ -1112,10 +1122,25 @@ function mv(from,i,to){
   if(to==='Damage')checkOver();
 }
 
+function logDraw(c){
+  const m='You drew '+(c&&c.n?c.n:'a card')+'.';
+  logs.push(m);status(m);addFeed('sys',m);
+  if(conn&&conn.open)conn.send({m:'drew a card.'});
+}
+function deckOutMe(){
+  if(GAMEOVER)return;
+  DECKOUT_ME=true;
+  say('Deck out! Your deck has 0 cards.');
+  checkOver();
+}
+function drawFromEffect(){
+  if(S.Deck.length){const c=S.Deck.pop();c.nw=true;S.Hand.push(c);logDraw(c)}
+  else if(turn>0&&!GAMEOVER)deckOutMe();
+}
 function draw(){
   if(guardLock())return;
-  if(S.Deck.length){const c=S.Deck.pop();c.nw=true;S.Hand.push(c);sync()}
-  else if(turn>0&&!GAMEOVER){DECKOUT_ME=true;checkOver()}
+  if(S.Deck.length){const c=S.Deck.pop();c.nw=true;S.Hand.push(c);logDraw(c);sync()}
+  else if(turn>0&&!GAMEOVER)deckOutMe();
 }
 function standAll(){
   if(guardLock())return;
@@ -1124,7 +1149,7 @@ function standAll(){
 function standDraw(){if(guardLock())return;standAll();draw()}
 async function drive(){
   if(guardLock())return;
-  if(!S.Deck.length)return status('Deck is empty.');
+  if(!S.Deck.length){if(turn>0&&!GAMEOVER)deckOutMe();else status('Deck is empty.');return}
   const d=S.Deck.pop();d.nw=true;S.Trig.push(d);sync();
   const tr=(d.tr||'').toLowerCase();
   if(!tr){
@@ -1147,7 +1172,7 @@ async function drive(){
 }
 async function dmg(){
   if(guardLock())return;
-  if(!S.Deck.length)return status('Deck is empty.');
+  if(!S.Deck.length){if(turn>0&&!GAMEOVER)deckOutMe();else status('Deck is empty.');return}
   const d=S.Deck.pop();d.nw=true;S.Trig.push(d);sync();
   const tr=(d.tr||'').toLowerCase();
   if(tr==='over'){
@@ -1545,7 +1570,7 @@ function sendPics(map){
 }
 function mergePics(obj){
   if(!obj)return;
-  Object.assign(PIC,obj);
+  Object.assign(PIC,obj);Object.assign(SENT_PIC,obj);
   try{localStorage.setItem('vgpic',JSON.stringify(PIC))}catch(e){}
   render();
 }
@@ -1572,21 +1597,24 @@ function onPicFile(inp){
 }
 
 /* ================= NETWORK SYNC (PeerJS) ================= */
+let SENT_PIC={};
+function pubImg(c){const im=c.img||PIC[c.n]||'';return(im&&SENT_PIC[c.n]===im)?'':im}
+function syncPics(){const d={};for(const k in PIC){if(PIC[k]&&SENT_PIC[k]!==PIC[k])d[k]=PIC[k]}if(Object.keys(d).length){sendPics(d);Object.assign(SENT_PIC,d)}}
 function pub(){
   const p={Markers:S.Markers,Removed:S.Removed,_tc:countZoneTriggers(S)};
   for(const z in S){
     if(z==='Markers'||z==='Removed')continue;
     if(GAMEOVER&&(z==='Hand'||z==='Deck'||z==='Drop')){
-      p[z]=S[z].map(c=>({...c,fd:false,img:c.img||PIC[c.n]||''}));
+      p[z]=S[z].map(c=>({...c,fd:false,img:pubImg(c)}));
     }else{
       p[z]=(z=='Hand'||z=='Deck')
         ?S[z].map(()=>({n:'?',fd:true}))
-        :S[z].map(c=>c.fd?{n:'?',fd:true,r:c.r}:{...c,img:c.img||PIC[c.n]||''});
+        :S[z].map(c=>c.fd?{n:'?',fd:true,r:c.r}:{...c,img:pubImg(c)});
     }
   }
   return p;
 }
-function send(){if(conn&&conn.open)conn.send({s:pub(),e:ENERGY,gall:GALL_BUFF,amar:AMAR_BUFF})}
+function send(){if(conn&&conn.open){syncPics();conn.send({s:pub(),e:ENERGY,gall:GALL_BUFF,amar:AMAR_BUFF})}}
 function sync(){render();send();checkOver()}
 
 function openNet(){updNetOrderUI();byId('mNet').showModal()}
@@ -1616,12 +1644,14 @@ function setOnlineOrder(choice,fromRemote){
 }
 function setup(c){
   conn=c;BOT=null;
+  try{const pc=c.peerConnection;if(pc)pc.addEventListener('iceconnectionstatechange',()=>{
+    if(pc.iceConnectionState==='failed')status('Could not link the two devices (different networks or a strict firewall). Try the same Wi-Fi, or set a relay server in this window.')})}catch(e){}
   c.on('open',()=>{
     if(RECON){clearInterval(RECON);RECON=null}
     status('Connected! Board, turns, chat, and pictures sync live.');
     addFeed('sys','Connected to opponent!');
     byId('mNet').close();
-    send();sendPics(PIC);
+    SENT_PIC={};sendPics(PIC);Object.assign(SENT_PIC,PIC);send();
     if(onlineFirstPref!==null&&first!==null)conn.send({type:'turn_order',youGoFirst:!first});
   });
   c.on('data',d=>{
@@ -1632,7 +1662,8 @@ function setup(c){
     if(d.type==='gameover_reveal'){
       if(!OPP)OPP=blank();
       OPP.Deck=d.deck||[];OPP.Hand=d.hand||[];OPP.Drop=d.drop||[];
-      render();
+      if(d.deckout)DECKOUT_OPP=true;
+      render();checkOver();
     }
     if(d.type==='pics')mergePics(d.pics);
     if(d.type==='turn_order')setOnlineOrder(d.youGoFirst,true);
@@ -1655,7 +1686,22 @@ function setup(c){
   c.on('error',e=>status('Connection error: '+e.type));
 }
 const PEER_CFG={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'},
-  {urls:'turn:openrelay.metered.ca:80',username:'openrelayproject',credential:'openrelayproject'},{urls:'turn:openrelay.metered.ca:443?transport=tcp',username:'openrelayproject',credential:'openrelayproject'}]},pingInterval:5000};
+  {urls:'turn:openrelay.metered.ca:80',username:'openrelayproject',credential:'openrelayproject'},
+  {urls:'turn:openrelay.metered.ca:443',username:'openrelayproject',credential:'openrelayproject'},
+  {urls:'turn:openrelay.metered.ca:443?transport=tcp',username:'openrelayproject',credential:'openrelayproject'},
+  {urls:'turns:openrelay.metered.ca:443?transport=tcp',username:'openrelayproject',credential:'openrelayproject'}],iceCandidatePoolSize:4},pingInterval:5000};
+function peerCfg(){
+  const c=JSON.parse(JSON.stringify(PEER_CFG));
+  try{const t=JSON.parse(localStorage.getItem('vgturn')||'null');
+    if(t&&t.url)c.config.iceServers.unshift({urls:t.url.split(',').map(x=>x.trim()).filter(Boolean),username:t.user||'',credential:t.pass||''})}catch(e){}
+  return c;
+}
+function saveTurn(){
+  const u=byId('tUrl').value.trim();
+  try{localStorage.setItem('vgturn',JSON.stringify({url:u,user:byId('tUser').value.trim(),pass:byId('tPass').value.trim()}))}catch(e){}
+  status(u?'Relay saved. Host or join again to use it.':'Relay cleared.');
+}
+(function(){try{const t=JSON.parse(localStorage.getItem('vgturn')||'null');if(t){byId('tUrl').value=t.url||'';byId('tUser').value=t.user||'';byId('tPass').value=t.pass||''}}catch(e){}})();
 let LASTROOM=null,RECON=null,INTENT_CLOSE=false;
 setInterval(()=>{if(conn&&conn.open)try{conn.send({type:'ping'})}catch(e){}},5000);
 function wirePeer(p){p.on('disconnected',()=>{try{if(!p.destroyed)p.reconnect()}catch(e){}})}
@@ -1668,34 +1714,62 @@ function startReconnect(){
     status('Connection lost. Reconnecting ('+n+'/15)...');
     try{
       if(!peer||peer.destroyed){
-        if(LASTROOM.role==='host'){peer=new Peer(LASTROOM.id,PEER_CFG);peer.on('connection',setup);wirePeer(peer)}
-        else{peer=new Peer(undefined,PEER_CFG);wirePeer(peer)}
+        if(LASTROOM.role==='host'){peer=new Peer(LASTROOM.id,peerCfg());peer.on('connection',setup);wirePeer(peer)}
+        else{peer=new Peer(undefined,peerCfg());wirePeer(peer)}
       }
       if(peer.disconnected)peer.reconnect();
       if(LASTROOM.role==='guest'&&peer.open)setup(peer.connect(LASTROOM.id,{reliable:true}));
     }catch(e){}
   },3000);
 }
+const ROOM_CHARS='abcdefghjkmnpqrstuvwxyz23456789';
 function mk(){
-  if(peer)peer.destroy();
-  const id='vgd'+Math.random().toString(36).slice(2,7);
-  if(typeof Peer==='undefined'){status('PeerJS failed to load.');return null}
-  return id;
+  conn=null;
+  if(peer){try{peer.destroy()}catch(e){}}
+  if(typeof Peer==='undefined'){status('PeerJS failed to load. Check your internet connection and reload the page.');return null}
+  let c='';for(let i=0;i<5;i++)c+=ROOM_CHARS[Math.floor(Math.random()*ROOM_CHARS.length)];
+  return 'vgd'+c;
+}
+function netErr(e){
+  const t=e&&e.type;
+  if(t==='peer-unavailable')status('Room not found. Check the code, and ask the host to keep their page open on screen.');
+  else if(t==='unavailable-id'){status('Code clash, making a new one...');setTimeout(LASTROOM&&LASTROOM.role==='guest'?join:host,200)}
+  else if(t==='network'||t==='server-error'||t==='socket-error'||t==='socket-closed')status('Cannot reach the matchmaking server. Check your connection and try again.');
+  else status('Network error: '+t);
 }
 function host(){
+  INTENT_CLOSE=false;
   const id=mk();if(!id)return;
-  peer=new Peer(id,PEER_CFG);wirePeer(peer);LASTROOM={role:'host',id};INTENT_CLOSE=false;
-  peer.on('open',()=>{byId('code').textContent=id.slice(3).toUpperCase();status('Room open. Share code '+id.slice(3).toUpperCase())});
+  peer=new Peer(id,peerCfg());wirePeer(peer);LASTROOM={role:'host',id};
+  byId('code').textContent='—';status('Opening room...');
+  peer.on('open',()=>{byId('code').textContent=id.slice(3).toUpperCase();status('Room open. Share code '+id.slice(3).toUpperCase()+' and keep this page open.')});
   peer.on('connection',setup);
-  peer.on('error',e=>status('Network error: '+e.type));
+  peer.on('error',netErr);
 }
 function join(){
-  const code=byId('jc').value.trim().toLowerCase();if(!code)return;
+  INTENT_CLOSE=false;
+  let code=byId('jc').value.toLowerCase().replace(/[^a-z0-9]/g,'');
+  if(code.length>5&&code.startsWith('vgd'))code=code.slice(3);
+  if(!code)return status('Type the room code first.');
   const id=mk();if(!id)return;
-  peer=new Peer(id,PEER_CFG);wirePeer(peer);LASTROOM={role:'guest',id:'vgd'+code};INTENT_CLOSE=false;
-  peer.on('open',()=>{status('Connecting...');setup(peer.connect('vgd'+code,{reliable:true}))});
-  peer.on('error',e=>status('Network error: '+e.type));
+  peer=new Peer(id,peerCfg());wirePeer(peer);LASTROOM={role:'guest',id:'vgd'+code};
+  const me=peer;
+  status('Connecting to room '+code.toUpperCase()+'...');
+  peer.on('open',()=>{setup(peer.connect('vgd'+code,{reliable:true}))});
+  peer.on('error',netErr);
+  setTimeout(()=>{if(peer===me&&!(conn&&conn.open))status('Still connecting... Check the code, keep the host page open, and try again if it does not connect.')},15000);
 }
+/* Phones/tablets drop the matchmaking socket when the browser is in the background: wake it up again */
+function wakeNet(){
+  if(!peer||INTENT_CLOSE)return;
+  try{
+    if(peer.destroyed){if(LASTROOM&&!(conn&&conn.open))startReconnect();return}
+    if(peer.disconnected)peer.reconnect();
+  }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)wakeNet()});
+window.addEventListener('pageshow',wakeNet);
+window.addEventListener('online',wakeNet);
 
 function showInfo(c){
   const hide=c.fd&&!GAMEOVER;
@@ -1963,8 +2037,8 @@ function trig(c,w){
   if(!t)return{p:0,cr:0,over:false,front:false};
   const D=w=='me'?S:BOT;
   if((t=='draw'||t=='over')&&D&&D.Deck.length){
-    const d=D.Deck.pop();if(w=='me')d.nw=true;D.Hand.push(d);
-  }
+    const d=D.Deck.pop();if(w=='me'){d.nw=true;logDraw(d)}D.Hand.push(d);
+  }else if((t=='draw'||t=='over')&&w=='me'&&turn>0&&!GAMEOVER){deckOutMe()}
   if(t=='over')return{p:OT_POWER,cr:0,over:true,front:false};
   if(t=='front')return{p:10000,cr:0,over:false,front:true};
   return{p:10000,cr:t=='critical'?1:0,over:false,front:false};
@@ -2162,7 +2236,7 @@ async function resolveOverDriveEffect(card,A){
     note='[Amartinoa] Until end of turn, all of your rear-guards also perform drive checks when they attack! ';
   }
   else if(kind==='blessfavor'){
-    if(S.Deck.length){const dr=S.Deck.pop();dr.nw=true;S.Hand.push(dr)}
+    drawFromEffect();
     ['VG','RG1','RG2'].forEach(k=>{
       if(S[k]&&S[k][0])S[k][0].p=(S[k][0].p||0)+10000;
     });
@@ -2233,7 +2307,7 @@ async function resolveOverDriveEffect(card,A){
       note='[Valnout] '+S[chosenRG][0].n+' ('+chosenRG+') gains 1/Turn end-of-battle Stand for this turn! ';
     }else{
       let callNote='';
-      if(S.Deck.length){const dr=S.Deck.pop();dr.nw=true;S.Hand.push(dr)}
+      drawFromEffect();
       const callable=S.Hand.filter(isUnitCard);
       if(callable.length){
         const hi=await askCardFromList('Valnout — Call 1 Unit from Hand','You drew 1 card! Choose up to 1 unit card from your Hand to call to (RC), or Skip:',callable,'Skip Calling');
@@ -2862,6 +2936,7 @@ function atkBot0(z,i){
 async function drvNext(){
   const A=AT;
   if(!A||GAMEOVER)return;
+  if(A.k<A.n&&!S.Deck.length){deckOutMe();return}
   if(A.k>=A.n||!S.Deck.length){
     atkDmg();return;
   }
@@ -2957,6 +3032,10 @@ function onOppRetire(k){
 /* ================= INSTANT 6-DAMAGE GAME OVER & LOCKOUT ================= */
 function checkOver(){
   if(GAMEOVER)return true;
+  if(turn>0){
+    if(S.VG&&S.VG.length&&!S.Deck.length)DECKOUT_ME=true;
+    if(OPP&&OPP.VG&&OPP.VG.length&&OPP.Deck&&!OPP.Deck.length)DECKOUT_OPP=true;
+  }
   const me6=S.Damage.length>=6||DECKOUT_ME;
   const op6=Boolean(OPP&&OPP.Damage&&OPP.Damage.length>=6)||DECKOUT_OPP;
   if(!me6&&!op6)return false;
@@ -2977,7 +3056,7 @@ function checkOver(){
     const dlg=byId(id);if(dlg&&dlg.open)dlg.close();
   });
   if(conn&&conn.open){
-    conn.send({type:'gameover_reveal',deck:S.Deck,hand:S.Hand,drop:S.Drop});
+    conn.send({type:'gameover_reveal',deck:S.Deck,hand:S.Hand,drop:S.Drop,deckout:DECKOUT_ME});
     send();
   }
   phUI();render();
