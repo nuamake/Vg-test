@@ -257,7 +257,7 @@ body.flip .side.opp .mc-r .z-Deck .c,body.flip .side.opp .mc-r .z-Drop .c{width:
   <div class="grp">
     <span class="grp-lbl">Setup &amp; Match</span>
     <button onclick="byId('mDeck').showModal()">Deck</button>
-    <button class="p" id="newGameBtn" onclick="startGame()">New game</button>
+    <button class="p" id="newGameBtn" onclick="newGameUI()">New game</button>
     <button onclick="openNet()">Play online</button>
     <button onclick="byId('mBot').showModal()">Bot</button>
     <button onclick="JP=!JP;render()">EN/JP</button>
@@ -400,14 +400,15 @@ body.flip .side.opp .mc-r .z-Deck .c,body.flip .side.opp .mc-r .z-Drop .c{width:
   </div>
 </dialog>
 
+<dialog id="mMull"><h3>Opening hand</h3><div style="font-size:12px;color:var(--mu);margin-bottom:6px">You may put any number of these cards back into your deck and draw that many new ones. You can only do this once. Tap the cards to put back.</div><div id="mlg" class="gridCards"></div><div class="row" style="margin-top:10px"><button class="p" onclick="mullDo(true)">Keep this hand</button><button id="mlBtn" onclick="mullDo(false)" disabled>Put back 0 and redraw</button></div></dialog>
 <dialog id="mBot">
   <h4>Play vs Bot</h4>
   <div style="font-size:12px;color:var(--mu);margin-bottom:6px">Optional custom bot decklist (leave blank for default bot deck):</div>
   <textarea id="bd" placeholder="Optional Bot decklist..."></textarea>
   <div class="row" style="margin-top:8px">
-    <button class="p" onclick="botFirstPref='random';botStart()">Start (Coin Flip)</button>
-    <button onclick="botFirstPref='me';botStart()">I go 1st</button>
-    <button onclick="botFirstPref='bot';botStart()">Bot goes 1st</button>
+    <button class="p" onclick="botFirstPref='random';botStartUI()">Start (Coin Flip)</button>
+    <button onclick="botFirstPref='me';botStartUI()">I go 1st</button>
+    <button onclick="botFirstPref='bot';botStartUI()">Bot goes 1st</button>
     <button onclick="byId('mBot').close()">Close</button>
   </div>
 </dialog>
@@ -1235,6 +1236,7 @@ function openView(z){
   byId('vt').textContent=lb(z)+' ('+S[z].length+')';
   const w=byId('vw');w.innerHTML='';w.style.display='flex';
   [...S[z]].map((c,i)=>[c,i]).reverse()
+    .sort((a,b)=>z==='Deck'?a[0].n.localeCompare(b[0].n):0)
     .filter(([c])=>!q||(c.n+' '+(c.g||'')+' '+(c.e||'')).toLowerCase().includes(q))
     .forEach(([c,i])=>w.append(cardEl(c,z,i,true)));
   if(!d.open)d.showModal();
@@ -1730,7 +1732,7 @@ function phUI(){
   const f1=turn==1&&first;
   const H=[
     'Your cards stand.',
-    f1?'First player does not draw on turn 1.':'Draw one card.',
+    'Draw one card.',
     'Tap Ride to discard 1 and ride from Ride Deck (or skip).',
     'Call rear-guards and use abilities.',
     'Tap a standing front-row unit to attack.',
@@ -1870,7 +1872,7 @@ function renderLook(){
     const r=document.createElement('div');r.style.cssText='display:flex;gap:6px;align-items:center;background:#121728;padding:6px;border-radius:8px';
     const e=cardEl(c,'Deck',i,false);e.onclick=()=>showInfo(c);r.append(e);
     const x=document.createElement('div');x.style.cssText='display:flex;gap:4px;flex-wrap:wrap';
-    ['Hand','Call','Drop','Soul','Bind','Bottom'].forEach(z=>{
+    ['Hand','Call','Drop','Soul','Bind'].forEach(z=>{
       const b=document.createElement('button');b.textContent=z;b.onclick=()=>lookAct(id,z);x.append(b);
     });
     r.append(x);w.append(r);
@@ -3622,7 +3624,7 @@ function postAct(){const a=byId('act');if(!a||!sel||a.querySelector('[data-x]'))
   if(z!=='VG'&&!(c.locked&&c.overRemoved))add(c.locked?'Unlock':'Lock',()=>{c.locked=!c.locked;sync()});
   if(FIELD.includes(z))add(c.deleted?'Undelete':'Delete',()=>{if(c.deleted){c.deleted=false;say(c.n+' is no longer deleted.')}else{doDeleteUnit(c);say('Deleted '+c.n+': power 0 and all abilities disabled until it is called over or ridden over.')}sync()});
   if(!c.locked&&z!=='Drop')add('To Drop',()=>mv(z,i,'Drop'));
-  if(!c.locked&&z!=='Deck'){add('Deck top',()=>mv(z,i,'Deck'));add('Deck bottom',()=>{const x=S[z].splice(i,1)[0];if(!x)return;x.r=false;x.p=0;x.fd=false;S.Deck.unshift(x);sel=null;sync()})}
+  if(!c.locked&&z!=='Deck'){add('Put in deck (shuffled)',()=>mv(z,i,'Deck'))}
 }
 const render0d=render;render=function(){
   Object.keys(S).forEach(z=>{if(z==='Damage'||z==='Deck'||!Array.isArray(S[z]))return;S[z].forEach(c=>{if(c&&c.fd)c.fd=false;if(c&&c.deleted&&!FIELD.includes(z))delete c.deleted})});
@@ -3656,6 +3658,46 @@ function doDelete(k){
   else if(conn&&conn.open){doDeleteUnit(u);conn.send({type:'delete',z:k});say('Deleted the opponent\'s '+u.n+'.');render()}
 }
 function onOppDelete(k){const u=S[k]&&S[k][0];if(!u)return;doDeleteUnit(u);addFeed('sys','Opponent deleted your '+u.n+': power 0 and abilities disabled until you call or ride over it.');sync()}
+
+/* ===== Opening hand redraw (once) and deck order lock ===== */
+let MULL_DONE=true,MULL_SEL=new Set();
+function newGameUI(){startGame();openMulligan()}
+function botStartUI(){botStart();openMulligan()}
+function openMulligan(){
+  if(turn>0||GAMEOVER||!S.Hand.length||!S.Deck.length)return;
+  MULL_DONE=false;MULL_SEL=new Set();renderMull();byId('mMull').showModal();
+}
+function renderMull(){
+  const w=byId('mlg');w.innerHTML='';
+  S.Hand.forEach((c,i)=>{
+    const box=document.createElement('div');box.className='gcard';
+    const e=cardEl(c,'Hand',i,false);
+    e.style.outline=MULL_SEL.has(c.id)?'3px solid #f87171':'none';
+    e.onclick=()=>{MULL_SEL.has(c.id)?MULL_SEL.delete(c.id):MULL_SEL.add(c.id);renderMull()};
+    box.append(e);const q=document.createElement('div');q.className='cap';q.textContent=MULL_SEL.has(c.id)?'Put back':'Keep';box.append(q);w.append(box);
+  });
+  const b=byId('mlBtn');b.disabled=!MULL_SEL.size;b.textContent='Put back '+MULL_SEL.size+' and redraw';
+}
+function mullDo(keep){
+  if(MULL_DONE){byId('mMull').close();return}
+  MULL_DONE=true;
+  const n=keep?0:MULL_SEL.size;
+  if(n){
+    const back=S.Hand.filter(c=>MULL_SEL.has(c.id));
+    S.Hand=S.Hand.filter(c=>!MULL_SEL.has(c.id));
+    back.forEach(c=>{c.nw=false;S.Deck.push(c)});
+    shuffle(S.Deck);
+    for(let i=0;i<n&&S.Deck.length;i++){const c=S.Deck.pop();c.nw=true;S.Hand.push(c)}
+    say('Opening hand: put '+n+' card(s) back, shuffled, and drew '+n+'.');
+  }else say('Opening hand: kept.');
+  byId('mMull').close();sync();
+}
+/* Cards returned to the deck are always shuffled in: the deck order can never be arranged */
+const mv0o=mv;mv=function(from,i,to){
+  const r=mv0o.apply(this,arguments);
+  if(to==='Deck'&&from!=='Deck'){shuffle(S.Deck);say('Put a card into the deck and shuffled.');sync()}
+  return r;
+};
 </script>
 </body>
 </html>
