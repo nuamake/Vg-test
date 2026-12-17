@@ -875,7 +875,7 @@ function sendToDropOrOrder(c){
 
 /* Deck parsing */
 function parse(t){
-  const out={Deck:[],Ride:[],G:[]};
+  const out={Deck:[],Ride:[],G:[],Tokens:[]};
   let cur='Deck';
   t.split('\n').forEach(raw=>{
     let l=raw.trim();if(!l)return;
@@ -900,7 +900,9 @@ function parse(t){
     for(let i=0;i<qty;i++){
       const c={id:++uid,n:name,g:note,e:fx,...meta(name+' '+note,fx)};
       if(im)c.img=im;
-      out[z].push(c);
+      const km=note.match(/\b(marker|token)s?\b/i);
+      if(km){c.kind=km[1].toLowerCase();out.Tokens.push(c)}
+      else out[z].push(c);
     }
   });
   return out;
@@ -962,6 +964,7 @@ function startGame(){
   GALL_BUFF=false;AMAR_BUFF=false;OPP_GALL=false;OPP_AMAR=false;BOT_GALL=false;BOT_AMAR=false;
   AT=null;cur=null;atkQ=[];PVP_ATK=null;PVP_DEF=null;
   S=blank();S.Deck=d.Deck;S.Ride=d.Ride;S.G=d.G;shuffle(S.Deck);
+  (d.Tokens||[]).forEach(c=>{(c.kind==='marker'?S.Gift:S.Order).push(c)});
   for(let i=0;i<5&&S.Deck.length;i++)S.Hand.push(S.Deck.pop());
   const sv0=S.Ride.filter(c=>!/crest/i.test(c.g||'')).sort((a,b)=>(a.gr||0)-(b.gr||0))[0];
   if(sv0)S.VG.push(S.Ride.splice(S.Ride.indexOf(sv0),1)[0]);
@@ -2670,6 +2673,7 @@ function botStart(){
   const B=blank();
   B.Ride=d.Ride.sort((a,b)=>a.gr-b.gr);
   B.Deck=d.Deck;B.G=d.G;shuffle(B.Deck);
+  (d.Tokens||[]).forEach(c=>{(c.kind==='marker'?B.Gift:B.Order).push(c)});
   if(B.Ride.length)B.VG.push(B.Ride.shift());
   for(let i=0;i<5&&B.Deck.length;i++)B.Hand.push(B.Deck.pop());
   BOT=B;OPP=B;OPPE=0;
@@ -3615,9 +3619,9 @@ function jsonFrom(t,open,close){const a=t.indexOf(open),b=t.lastIndexOf(close);i
 const cap1=x=>x?x[0].toUpperCase()+x.slice(1):'';
 function noteOf(c){const p=[];if(c.grade!=null&&c.grade!=='')p.push('G'+c.grade);if(c.power)p.push(c.power);if(c.shield)p.push('S'+c.shield);
   if(+c.drive===2)p.push('Twin');else if(+c.drive===3)p.push('Triple');if(c.trigger)p.push(cap1(String(c.trigger)));
-  if(c.type==='crest')p.push('Crest');else if(c.type==='order')p.push('Order');else if(c.type==='marker')p.push('Marker');
+  if(c.type==='crest')p.push('Crest');else if(c.type==='order')p.push('Order');else if(c.type==='marker')p.push('Marker');else if(c.type==='token')p.push('Token');
   (c.tags||[]).forEach(t=>{if(t&&!p.some(x=>String(x).toLowerCase()===String(t).toLowerCase()))p.push(t)});return p.join(' ')}
-const DECK_PROMPT='These pictures are screenshots or photos of a Cardfight!! Vanguard decklist (for example from Decklog). They may overlap, so a card that appears in two pictures is the same card: never count it twice. Return ONLY a JSON array, nothing else. One element per different card: {"count":number,"name":string,"zone":"main"|"ride"|"g","grade":number|null,"power":number|null,"shield":number|null,"trigger":"critical"|"draw"|"heal"|"front"|"over"|"stand"|null,"drive":1|2|3,"type":"unit"|"order"|"crest"|"marker"|null,"tags":[short keyword abilities printed on the card such as Boost, Intercept, Twin Drive, Persona Ride, Sentinel, Ace Unit],"effect":string}. count is the number badge shown on the card. zone is "ride" for the Ride Deck section, "g" for a G zone section, otherwise "main". effect is the ability text exactly as printed, keeping tags like [AUTO], [CONT], [ACT]; use an empty string if you cannot read it. Never invent values: use null or an empty string when something is unreadable.';
+const DECK_PROMPT='These pictures are screenshots or photos of a Cardfight!! Vanguard decklist (for example from Decklog). They may overlap, so a card that appears in two pictures is the same card: never count it twice. Return ONLY a JSON array, nothing else. One element per different card: {"count":number,"name":string,"zone":"main"|"ride"|"g","grade":number|null,"power":number|null,"shield":number|null,"trigger":"critical"|"draw"|"heal"|"front"|"over"|"stand"|null,"drive":1|2|3,"type":"unit"|"order"|"crest"|"marker"|"token"|null,"tags":[short keyword abilities printed on the card such as Boost, Intercept, Twin Drive, Persona Ride, Sentinel, Ace Unit],"effect":string}. count is the number badge shown on the card. zone is "ride" for the Ride Deck section, "g" for a G zone section, otherwise "main". effect is the ability text exactly as printed, keeping tags like [AUTO], [CONT], [ACT]; use an empty string if you cannot read it. Never invent values: use null or an empty string when something is unreadable.';
 async function pdAI(){
   const msg=byId('pdMsg');if(!PDF.length)return msg.textContent='Pick pictures first.';
   try{msg.textContent='Preparing pictures...';const imgs=[];for(const f of PDF)imgs.push(await pdBig(f));
@@ -3651,7 +3655,7 @@ function pdAdd(){const out=[];const art=byId('pdArt').checked;
 async function tokFill(){
   const f=byId('tkPic').files[0];if(!f)return status('Pick a picture first.');
   try{status('Reading the picture with AI...');const img=await pdBig(f);
-    const t=await aiAsk([img],'This is a picture of a Cardfight!! Vanguard card, marker or token. Return ONLY a JSON object: {"name":string,"grade":number|null,"power":number|null,"shield":number|null,"trigger":"critical"|"draw"|"heal"|"front"|"over"|"stand"|null,"drive":1|2|3,"type":"unit"|"order"|"crest"|"marker"|null,"tags":[short keyword abilities printed on it],"effect":string with the ability text exactly as printed, keeping tags like [AUTO] [CONT] [ACT]}. Use null or an empty string for anything you cannot read.');
+    const t=await aiAsk([img],'This is a picture of a Cardfight!! Vanguard card, marker or token. Return ONLY a JSON object: {"name":string,"grade":number|null,"power":number|null,"shield":number|null,"trigger":"critical"|"draw"|"heal"|"front"|"over"|"stand"|null,"drive":1|2|3,"type":"unit"|"order"|"crest"|"marker"|"token"|null,"tags":[short keyword abilities printed on it],"effect":string with the ability text exactly as printed, keeping tags like [AUTO] [CONT] [ACT]}. Use null or an empty string for anything you cannot read.');
     const c=jsonFrom(t,'{','}');byId('tn').value=c.name||'';byId('ti').value=noteOf(c);byId('te').value=String(c.effect||'').replace(/\s*\|\s*/g,' / ').replace(/\s+/g,' ');status('Filled from the picture. Check it, then create.');
   }catch(e){status('AI reading failed: '+e.message)}
 }
